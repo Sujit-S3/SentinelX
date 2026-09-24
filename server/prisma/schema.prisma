@@ -1,0 +1,436 @@
+// SentinelX database schema — Phase 2 (Backend Foundation).
+//
+// Design principles applied throughout (see docs/database-schema.md for the
+// full justification of every relation and index):
+//   - SecurityEvent and AuditLog are historical/evidence records: a User
+//     deletion must never cascade-delete them. Nullable actor/user FKs use
+//     onDelete: SetNull; required actor/author FKs use onDelete: Restrict
+//     (blocks deleting a User who has authored history, rather than losing
+//     the history or silently orphaning it).
+//   - Join tables (AlertEvent, IncidentAlert) use composite primary keys.
+//   - Every index below maps to a concrete query described in
+//     docs/architecture.md's detection/dashboard/audit flows.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  ANALYST
+  VIEWER
+}
+
+enum EventType {
+  LOGIN_SUCCESS
+  LOGIN_FAILURE
+  MULTIPLE_FAILED_LOGINS
+  SUSPICIOUS_IP
+  SUSPICIOUS_DOMAIN
+  PRIVILEGE_CHANGE
+  UNUSUAL_ACCESS
+  API_ABUSE
+  RATE_LIMIT_TRIGGERED
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+  FALSE_POSITIVE
+}
+
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  CONTAINED
+  RESOLVED
+  CLOSED
+}
+
+// Not in the original "required enums" list, but subject needed a
+// constrained type rather than a free-text string. Low-risk, additive.
+enum ReputationSubjectType {
+  IP
+  DOMAIN
+}
+
+// ---------------------------------------------------------------------------
+// Identity & sessions
+// ---------------------------------------------------------------------------
+
+model User {
+  id               String    @id @default(uuid()) @db.Uuid
+  email            String    @unique @db.VarChar(255)
+  passwordHash     String
+  name             String
+  role             Role      @default(VIEWER)
+  isActive         Boolean   @default(true)
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime? @db.Timestamptz(3)
+  lastLoginAt      DateTime? @db.Timestamptz(3)
+  lastLoginIp      String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  refreshTokens     RefreshToken[]
+  securityEvents    SecurityEvent[] @relation("UserSecurityEvents")
+  assignedAlerts    Alert[]         @relation("AlertAssignee")
+  assignedIncidents Incident[]      @relation("IncidentAssignee")
+  createdIncidents  Incident[]      @relation("IncidentCreator")
+  incidentNotes     IncidentNote[]
+  auditLogs         AuditLog[]      @relation("AuditLogActor")
+}
+
+// Raw refresh tokens are never stored — only a hash of the token. Rotation
+// forms a singly-linked chain via replacedByTokenId so that presenting a
+// token that has already been rotated away (reuse of a stolen/replayed
+// token) is detectable by later auth code.
+model RefreshToken {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @db.Uuid
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash         String        @unique
+  userAgent         String?
+  ipAddress         String?
+  expiresAt         DateTime      @db.Timestamptz(3)
+  revokedAt         DateTime?     @db.Timestamptz(3)
+  replacedByTokenId String?       @unique @db.Uuid
+  replacedBy        RefreshToken? @relation("TokenRotation", fields: [replacedByTokenId], references: [id], onDelete: SetNull)
+  replacedFrom      RefreshToken? @relation("TokenRotation")
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+
+  // Active-session lookups for a user during login/refresh/logout.
+  @@index([userId, expiresAt])
+  // Global sweep for a future token-cleanup job ("purge anything expired").
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Security events (evidence — never cascade-deleted by a User removal)
+// ---------------------------------------------------------------------------
+
+model SecurityEvent {
+  id                     String         @id @default(uuid()) @db.Uuid
+  type                   EventType
+  // AUTHORITATIVE severity — reuses AlertSeverity (LOW|MEDIUM|HIGH|CRITICAL)
+  // rather than a new enum. Added in Phase 4, defaulted to LOW so the
+  // addition was non-breaking. Only ever set by trusted internal callers
+  // (auth flows today; the detection engine in Phase 5) via
+  // recordSecurityEvent — never directly settable through the public
+  // ingestion API. See docs/architecture.md's "Security Event Severity
+  // Trust Model" (added in the Phase 4 remediation) for the full policy.
+  severity               AlertSeverity  @default(LOW)
+  // What a manual API caller *claims* the severity is — provisional,
+  // non-authoritative, never read by anything that needs a trustworthy
+  // signal. Null for every internally generated event (nothing reported
+  // it; the event's own creator IS the trusted source). Preserved rather
+  // than discarded so the caller's claim stays auditable.
+  sourceReportedSeverity AlertSeverity?
+  sourceIp               String
+  userId                 String?        @db.Uuid
+  user                   User?          @relation("UserSecurityEvents", fields: [userId], references: [id], onDelete: SetNull)
+  metadata               Json           @default("{}")
+  userAgent              String?
+  geoCountry             String?
+  geoCity                String?
+  createdAt              DateTime       @default(now()) @db.Timestamptz(3)
+
+  alertLinks         AlertEvent[]
+  // One durable dispatch record per event, created in the same transaction
+  // as the event itself (see repositories/securityEvent.repository.ts) —
+  // this is what makes "every persisted SecurityEvent is eventually
+  // eligible for detection" independent of Redis/BullMQ availability at
+  // creation time. See docs/architecture.md's "Detection Reliability &
+  // Dispatch".
+  detectionDispatch  DetectionDispatch?
+
+  // Detection scans: "all events of type X in the last N minutes".
+  @@index([type, createdAt])
+  // Dashboard/search: "all events at severity X, newest first".
+  @@index([severity, createdAt])
+  // Brute-force / IP-based scans: "all events from this source IP recently".
+  @@index([sourceIp, createdAt])
+  // Suspicious-login / impossible-travel checks and the events search API
+  // filtering by user: "this user's recent event history".
+  @@index([userId, createdAt])
+  // The events search API's own default/no-filter view: "browse recent
+  // events, newest first" (GET /api/events with no query params). None of
+  // the composite indexes above lead with createdAt, so they don't serve
+  // an unfiltered scan — added in Phase 4 alongside severity.
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Detection dispatch (durable outbox — Phase 5 reliability remediation)
+// ---------------------------------------------------------------------------
+
+enum DetectionDispatchStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// The transactional-outbox record for "this SecurityEvent still needs
+// detection processing." Created atomically with its SecurityEvent (a
+// single nested Prisma write — see securityEventRepository.create) so the
+// durable intent to detect can never be lost just because Redis/BullMQ is
+// unavailable at the moment of creation. A separate dispatcher
+// (jobs/detectionDispatcher.ts) is the only thing that ever transitions
+// this row's status; see docs/architecture.md for the full state machine.
+model DetectionDispatch {
+  id          String                  @id @default(uuid()) @db.Uuid
+  eventId     String                  @unique @db.Uuid
+  event       SecurityEvent           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  status      DetectionDispatchStatus @default(PENDING)
+  // Retry count *for this durable dispatch record* — independent of
+  // BullMQ's own per-job attempt count (the detection job itself uses a
+  // single BullMQ attempt; this row is the sole retry authority, so the
+  // two mechanisms don't stack — see the architecture doc).
+  attempts    Int                     @default(0)
+  // When this row next becomes eligible for a dispatch attempt. `now()` on
+  // creation (immediately eligible); pushed forward on each retry via
+  // exponential backoff.
+  availableAt DateTime                @default(now()) @db.Timestamptz(3)
+  processedAt DateTime?               @db.Timestamptz(3)
+  // Truncated at the application layer before writing (see
+  // detectionDispatch.repository.ts) — never an unbounded stack trace.
+  lastError   String?
+  createdAt   DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime                @updatedAt @db.Timestamptz(3)
+
+  // Serves both of the dispatcher's core queries: "PENDING rows due now,
+  // oldest first" and "PROCESSING rows stuck past the staleness
+  // threshold" (see jobs/detectionDispatcher.ts) — both filter on status
+  // first, then compare a timestamp.
+  @@index([status, availableAt])
+}
+
+// ---------------------------------------------------------------------------
+// Alerts
+// ---------------------------------------------------------------------------
+
+model Alert {
+  id           String        @id @default(uuid()) @db.Uuid
+  title        String
+  description  String
+  severity     AlertSeverity
+  status       AlertStatus   @default(OPEN)
+  sourceIp     String?
+  // Which detector produced this alert (e.g. "BRUTE_FORCE_LOGIN") — added in
+  // Phase 5. Free-text rather than an enum: detectors are a growing,
+  // code-defined set (detection/registry.ts), not a fixed small vocabulary
+  // like AlertSeverity: a new detector shouldn't require a migration.
+  ruleId       String
+  // Deterministic idempotency/dedup key: `${ruleId}:${dimension}:${timeBucket}`
+  // (see services/alert.service.ts). The @unique constraint is what actually
+  // enforces "don't create a second alert for the same finding in the same
+  // window" — a P2002 on insert IS the dedup decision, safe even under
+  // concurrent workers, not just a best-effort application-level check.
+  dedupeKey    String        @unique
+  // Structured, detector-specific evidence (e.g. failure counts, matched
+  // thresholds, reputation scores) — the "why" behind title/description,
+  // machine-readable for a future alert-detail UI. Same pattern as
+  // SecurityEvent.metadata / AuditLog.metadata.
+  metadata     Json          @default("{}")
+  assignedToId String?       @db.Uuid
+  assignedTo   User?         @relation("AlertAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+  resolvedAt   DateTime?     @db.Timestamptz(3)
+
+  events    AlertEvent[]
+  incidents IncidentAlert[]
+
+  // Dashboard severity-distribution / "open critical alerts" queries.
+  @@index([severity, status])
+  // Alert list view: default filter+sort (e.g. "open alerts, newest first").
+  @@index([status, createdAt])
+  // "My assigned alerts" for an analyst, newest first — upgraded from a
+  // bare [assignedToId] in Phase 6 now that the alert-search API actually
+  // sorts by createdAt while filtering by assignee.
+  @@index([assignedToId, createdAt])
+  // Per-rule alert volume (e.g. "how many brute-force alerts recently") —
+  // dashboard/reporting use, and a natural lookup shape now that ruleId
+  // exists.
+  @@index([ruleId, createdAt])
+  // Alert search API (Phase 6): "alerts from this source IP, newest
+  // first" — mirrors SecurityEvent's identical [sourceIp, createdAt] index.
+  @@index([sourceIp, createdAt])
+  // Dashboard (Phase 7): criticalAlerts ("severity = CRITICAL AND createdAt
+  // within range") and severity-distribution (grouped by severity, bound by
+  // a createdAt range) — neither is served by [severity, status] above,
+  // which doesn't include createdAt.
+  @@index([severity, createdAt])
+  // Dashboard (Phase 7): trends' alert-count-per-bucket and the timeline's
+  // "recent alerts" both range/sort on createdAt alone, with no other
+  // equality filter — none of Alert's other indexes lead with createdAt,
+  // so an unfiltered range scan can't use them. Mirrors SecurityEvent's
+  // identical bare [createdAt] index, added in Phase 4 for the same reason.
+  @@index([createdAt])
+}
+
+// Join table: the SecurityEvents that triggered a given Alert. Deleting an
+// Alert cleans up its own links; deleting a SecurityEvent that is cited as
+// evidence is blocked (Restrict) rather than silently unlinking it.
+model AlertEvent {
+  alertId String        @db.Uuid
+  alert   Alert         @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  eventId String        @db.Uuid
+  event   SecurityEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@id([alertId, eventId])
+}
+
+// ---------------------------------------------------------------------------
+// Incidents
+// ---------------------------------------------------------------------------
+
+model Incident {
+  id           String         @id @default(uuid()) @db.Uuid
+  title        String
+  description  String
+  severity     AlertSeverity
+  status       IncidentStatus @default(OPEN)
+  assignedToId String?        @db.Uuid
+  assignedTo   User?          @relation("IncidentAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById  String         @db.Uuid
+  createdBy    User           @relation("IncidentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
+  resolvedAt   DateTime?      @db.Timestamptz(3)
+
+  alerts IncidentAlert[]
+  notes  IncidentNote[]
+
+  // Incident queue: default filter+sort (e.g. "open incidents, newest first").
+  @@index([status, createdAt])
+  // "My assigned incidents" for an analyst, newest first — upgraded from a
+  // bare [assignedToId] in Phase 6, same reasoning as Alert's.
+  @@index([assignedToId, createdAt])
+  // Incident search API (Phase 6): "incidents created by this analyst" —
+  // mirrors AuditLog's identical [actorId, createdAt] shape.
+  @@index([createdById, createdAt])
+  // Dashboard (Phase 7): trends' incident-count-per-bucket and the
+  // timeline's "recent incidents" both range/sort on createdAt alone —
+  // same reasoning as Alert's identical addition above.
+  @@index([createdAt])
+}
+
+// Join table: the Alerts grouped into a given Incident. Deleting an Incident
+// cleans up its own links; deleting an Alert that has been promoted into an
+// incident is blocked (Restrict) so the incident's evidence stays complete.
+//
+// Phase 6: `alertId` alone is the primary key (previously a composite
+// `(incidentId, alertId)` key). This is a structural, not just
+// conventional, expression of "an alert belongs to at most one incident" —
+// promotion's idempotency requirement ("return *the* existing incident")
+// is only well-defined under this constraint, and the same P2002-as-
+// authority concurrency pattern used for Alert.dedupeKey (see
+// AlertService) relies on it existing at the database level, not just
+// being checked in application code. No live data exists anywhere for
+// this project to migrate, so restructuring the key outright (rather than
+// layering a redundant extra unique constraint on top of the old
+// composite key) is the smaller, cleaner change.
+model IncidentAlert {
+  incidentId String   @db.Uuid
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  alertId    String   @id @db.Uuid
+  alert      Alert    @relation(fields: [alertId], references: [id], onDelete: Restrict)
+
+  // "All alerts for this incident" — the old composite primary key
+  // incidentally indexed this (as its leading column); alertId becoming
+  // the sole PK means this now needs an explicit index of its own.
+  @@index([incidentId])
+}
+
+// The analyst investigation timeline for an incident. Notes belong to the
+// incident (cascade with it) but the authorship link to User is protected
+// (Restrict) so a note can never be silently detached from who wrote it.
+model IncidentNote {
+  id         String   @id @default(uuid()) @db.Uuid
+  incidentId String   @db.Uuid
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  authorId   String   @db.Uuid
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  note       String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  // Chronological investigation timeline for one incident.
+  @@index([incidentId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Audit log (evidence — never cascade-deleted by a User removal)
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorId      String?  @db.Uuid
+  actor        User?    @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action       String
+  resourceType String
+  resourceId   String?
+  ipAddress    String?
+  userAgent    String?
+  metadata     Json     @default("{}")
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  // "This user's activity history."
+  @@index([actorId, createdAt])
+  // "History of this specific resource" (e.g. one alert's audit trail).
+  // No trailing createdAt: a single resource's own audit trail is
+  // inherently small (a handful to dozens of rows over its lifetime), so
+  // sorting that already-narrow result doesn't need index support the way
+  // an unscoped filter does.
+  @@index([resourceType, resourceId])
+  // Audit-log browser default view: reverse-chronological + date-range filter.
+  @@index([createdAt])
+  // Added in the Phase 6 audit-log-query remediation: "all events of this
+  // action, newest first" (e.g. every alert.status.changed) — unlike
+  // resourceType+resourceId, this filter is not scoped to one resource and
+  // can realistically match a large fraction of the table, so it benefits
+  // from an index the way [type, createdAt] does on SecurityEvent.
+  @@index([action, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Threat-intelligence cache
+// ---------------------------------------------------------------------------
+
+// Caches external IP/domain reputation lookups so detection jobs and the
+// /threat-intelligence API don't re-hit external providers on every check.
+model ReputationCache {
+  id          String                @id @default(uuid()) @db.Uuid
+  subject     String
+  subjectType ReputationSubjectType
+  score       Int
+  category    String
+  provider    String
+  raw         Json
+  checkedAt   DateTime              @default(now()) @db.Timestamptz(3)
+  expiresAt   DateTime              @db.Timestamptz(3)
+
+  // One current cached record per subject; this constraint IS the lookup
+  // index for "get the cached reputation of X" (no separate index needed).
+  @@unique([subject, subjectType])
+  // Cache-eviction sweep: "everything that has expired".
+  @@index([expiresAt])
+}

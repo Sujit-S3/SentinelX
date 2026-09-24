@@ -1,0 +1,52 @@
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+*.secret
+
+# --- Dependencies ---
+node_modules/
+**/node_modules/
+
+# --- Build output ---
+dist/
+build/
+**/dist/
+**/build/
+*.tsbuildinfo
+
+# --- Test coverage ---
+coverage/
+**/coverage/
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+
+# --- Local databases ---
+*.sqlite
+*.sqlite3
+*.db
+server/prisma/*.db
+
+# --- IDE ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Misc caches ---
+.cache/
+.turbo/

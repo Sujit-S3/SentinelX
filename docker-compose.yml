@@ -1,0 +1,55 @@
+# Local dev infrastructure only (PostgreSQL + Redis) — the server/client
+# run directly on the host via `npm run dev:server`/`dev:client`, not in
+# containers. See docker-compose.prod.yml for the full containerized stack.
+#
+# `name:` pins this project to a fixed id instead of Compose's default
+# (the current directory name) — which docker-compose.prod.yml would
+# otherwise also resolve to when run from this same folder. Two compose
+# files sharing one project name/directory is genuinely destructive:
+# Compose treats same-named services (e.g. both files defining a
+# `postgres` service) as *the same managed resource* and recreates
+# whichever one doesn't match the most recently applied config — this is
+# not a hypothetical, it happened once during development here and
+# destroyed the running dev postgres container (the named data volume
+# survived and was reattached, but the container and any in-memory state
+# were lost). Never remove this without also confirming docker-compose.
+# prod.yml's `name:` differs.
+name: sentinelx-dev
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinelx-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - '${POSTGRES_PORT}:5432'
+    volumes:
+      - sentinelx_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: sentinelx-redis
+    restart: unless-stopped
+    ports:
+      - '${REDIS_PORT}:6379'
+    volumes:
+      - sentinelx_redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  sentinelx_postgres_data:
+  sentinelx_redis_data:

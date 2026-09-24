@@ -1,0 +1,135 @@
+# Production stack: postgres, redis, server, client. Unlike
+# docker-compose.yml (local dev infra only — postgres/redis with host ports
+# published for `npm run dev:*` on the host to reach), nothing here is
+# reachable from the host except the client's one published port. Postgres
+# and Redis are internal-network-only; the server is reachable only via the
+# client's nginx reverse proxy (see client/nginx.conf's /api/ location) —
+# matching:
+#
+#   Internet -> client (nginx, public) -> server (internal) -> postgres/redis (internal)
+#
+# Usage:
+#   docker compose -f docker-compose.prod.yml build
+#   docker compose -f docker-compose.prod.yml run --rm migrate
+#   docker compose -f docker-compose.prod.yml up -d
+# (migrations are a deliberate, explicit step — never run automatically on
+# every container start, which would race across multiple server replicas —
+# and run via the separate `migrate` service below, not `server`: the
+# `server` image's runtime stage deliberately has no `prisma` CLI or
+# prisma/ directory, only the pre-generated client, to stay minimal; the
+# `migrate` service reuses the same Dockerfile's `build` stage, which still
+# has both, purely as a one-off tool.)
+#
+# `name:` pins this to its own project id, distinct from docker-compose.
+# yml's `sentinelx-dev` — see that file's comment for why this matters:
+# without it, both files resolve to the same default project name (the
+# directory name) and Compose treats same-named services across the two
+# files as one managed resource, recreating (destroying) whichever
+# container doesn't match the most recently applied config.
+name: sentinelx-prod
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinelx-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - sentinelx_postgres_data_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    container_name: sentinelx-redis-prod
+    restart: unless-stopped
+    volumes:
+      - sentinelx_redis_data_prod:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks: [internal]
+
+  migrate:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      target: build
+    container_name: sentinelx-migrate-prod
+    working_dir: /app/server
+    command: ['npx', 'prisma', 'migrate', 'deploy']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    networks: [internal]
+    profiles: ['tools']
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: sentinelx-server-prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      # Internal service DNS names, not localhost — the one deliberate
+      # divergence from the shared .env's dev-oriented values.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      CLIENT_URL: ${PROD_PUBLIC_URL:-http://localhost:8080}
+      CORS_ORIGIN: ${PROD_PUBLIC_URL:-http://localhost:8080}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    healthcheck:
+      # /health/ready returns HTTP 503 (non-2xx) while DB/Redis aren't both
+      # reachable, and 200 once they are — wget's own exit code is enough,
+      # no need to parse the JSON body.
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:4000/health/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks: [internal]
+    # No `ports:` — never reachable from the host directly, only via the
+    # client container's nginx proxy on the shared "internal" network.
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      args:
+        VITE_API_URL: ''
+    container_name: sentinelx-client-prod
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - '${PROD_CLIENT_PORT:-8080}:80'
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  sentinelx_postgres_data_prod:
+  sentinelx_redis_data_prod:

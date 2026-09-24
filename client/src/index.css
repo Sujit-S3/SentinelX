@@ -1,0 +1,224 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+/* Tailwind v4 class-based dark mode — toggled via lib/theme adding/removing
+ * `.dark` on <html>, not the OS media query, so the in-app switcher works
+ * independently of system preference. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ============================================================================
+ * SENTINELX DESIGN TOKENS
+ * ============================================================================
+ * One deliberate, non-blue color language (see docs — Phase 10 color audit):
+ * Emerald is the sole primary/brand hue; Gold/Purple are analytics accents;
+ * Amber/Orange/Crimson are the fixed severity ladder.
+ *
+ * Raw, theme-swappable values live under `--ui-*` in :root/.dark below.
+ * The `@theme` block then maps `--color-x: var(--ui-x)` so Tailwind
+ * generates `bg-x`/`text-x`/`border-x` utilities from them. The two
+ * namespaces are deliberately kept distinct (never `--color-x: var(--color-x)`)
+ * — a same-name self-reference is a cyclic custom-property value, which
+ * CSS resolves to invalid rather than an error, silently breaking every
+ * utility built on it. Components consume the generated `bg-primary`
+ * /`text-muted` style utilities, not the raw `--ui-*` names directly.
+ *
+ * Recharts is the one exception that reads `--ui-*` straight from
+ * `getComputedStyle` (see features/dashboard/chartColors.ts) since its
+ * SVG props need a literal resolved color, not another `var()` indirection.
+ */
+
+:root {
+  /* --- Neutrals: warm ivory light mode, never plain #FFFFFF everywhere --- */
+  --ui-bg: #f5f3ed;
+  --ui-surface: #ffffff;
+  --ui-surface-elevated: #fcfcf8;
+  --ui-surface-sunken: #eeece4;
+  --ui-border: #e3e4dd;
+  --ui-border-strong: #d3d5cb;
+  --ui-text: #111513;
+  --ui-text-secondary: #40473f;
+  --ui-text-muted: #68716b;
+  --ui-overlay: rgb(17 21 19 / 45%);
+
+  /* --- Brand / primary --- */
+  --ui-primary: #0e6b4e;
+  --ui-primary-strong: #0a5b41;
+  --ui-primary-soft: #e3efe7;
+  --ui-on-primary: #f6fbf8;
+
+  /* --- Secondary accents --- */
+  --ui-accent: #a15c00;
+  --ui-accent-soft: #fdf1d9;
+  --ui-purple: #6d28d9;
+  --ui-purple-soft: #efe8fc;
+  --ui-magenta: #a3157a;
+
+  /* --- Severity ladder (fixed meaning everywhere, never reordered) --- */
+  --ui-low: #0e6b4e;
+  --ui-low-soft: #e3efe7;
+  --ui-medium: #92660a;
+  --ui-medium-soft: #faf0da;
+  /* #b1500f measured 4.41:1 on --ui-high-soft via axe-core — just under
+   * WCAG AA's 4.5:1 for normal text. Darkened with margin, re-measured. */
+  --ui-high: #8f3f0c;
+  --ui-high-soft: #fbe9d9;
+  --ui-critical: #ab1d3f;
+  --ui-critical-soft: #fbe1e6;
+
+  /* --- Elevation: subtle, warm-tinted shadows, never harsh black --- */
+  --ui-shadow-sm: 0 1px 2px rgb(30 35 30 / 6%);
+  --ui-shadow-md: 0 4px 12px -2px rgb(30 35 30 / 8%), 0 2px 4px -2px rgb(30 35 30 / 6%);
+  --ui-shadow-lg: 0 12px 32px -8px rgb(30 35 30 / 14%), 0 4px 8px -4px rgb(30 35 30 / 8%);
+  --ui-shadow-glow-primary: 0 0 0 1px rgb(14 107 78 / 12%), 0 4px 20px -4px rgb(14 107 78 / 20%);
+
+  color-scheme: light;
+}
+
+.dark {
+  /* --- Neutrals: near-black with a deep-forest undertone, never navy --- */
+  --ui-bg: #080a09;
+  --ui-surface: #101412;
+  --ui-surface-elevated: #151a17;
+  --ui-surface-sunken: #050605;
+  --ui-border: #29312c;
+  --ui-border-strong: #3a443c;
+  --ui-text: #f4f5f1;
+  --ui-text-secondary: #c3c9c2;
+  --ui-text-muted: #9aa49d;
+  --ui-overlay: rgb(3 5 4 / 65%);
+
+  --ui-primary: #34d399;
+  --ui-primary-strong: #6ee7b7;
+  --ui-primary-soft: #113127;
+  --ui-on-primary: #05130d;
+
+  --ui-accent: #f59e0b;
+  --ui-accent-soft: #3a2a06;
+  --ui-purple: #b794f6;
+  --ui-purple-soft: #241c38;
+  --ui-magenta: #e879c9;
+
+  --ui-low: #34d399;
+  --ui-low-soft: #113127;
+  --ui-medium: #fbbf24;
+  --ui-medium-soft: #332507;
+  --ui-high: #fb923c;
+  --ui-high-soft: #3a2109;
+  --ui-critical: #fb7185;
+  --ui-critical-soft: #3a1420;
+
+  --ui-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --ui-shadow-md: 0 4px 16px -2px rgb(0 0 0 / 45%), 0 2px 6px -2px rgb(0 0 0 / 35%);
+  --ui-shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 55%), 0 4px 10px -4px rgb(0 0 0 / 40%);
+  --ui-shadow-glow-primary: 0 0 0 1px rgb(52 211 153 / 18%), 0 0 24px -4px rgb(52 211 153 / 25%);
+
+  color-scheme: dark;
+}
+
+@theme {
+  --color-bg: var(--ui-bg);
+  --color-surface: var(--ui-surface);
+  --color-surface-elevated: var(--ui-surface-elevated);
+  --color-surface-sunken: var(--ui-surface-sunken);
+  --color-border: var(--ui-border);
+  --color-border-strong: var(--ui-border-strong);
+  --color-text: var(--ui-text);
+  --color-text-secondary: var(--ui-text-secondary);
+  --color-muted: var(--ui-text-muted);
+  --color-overlay: var(--ui-overlay);
+  --color-primary: var(--ui-primary);
+  --color-primary-strong: var(--ui-primary-strong);
+  --color-primary-soft: var(--ui-primary-soft);
+  --color-on-primary: var(--ui-on-primary);
+  --color-accent: var(--ui-accent);
+  --color-accent-soft: var(--ui-accent-soft);
+  --color-purple: var(--ui-purple);
+  --color-purple-soft: var(--ui-purple-soft);
+  --color-magenta: var(--ui-magenta);
+  --color-low: var(--ui-low);
+  --color-low-soft: var(--ui-low-soft);
+  --color-medium: var(--ui-medium);
+  --color-medium-soft: var(--ui-medium-soft);
+  --color-high: var(--ui-high);
+  --color-high-soft: var(--ui-high-soft);
+  --color-critical: var(--ui-critical);
+  --color-critical-soft: var(--ui-critical-soft);
+
+  --shadow-sm: var(--ui-shadow-sm);
+  --shadow-md: var(--ui-shadow-md);
+  --shadow-lg: var(--ui-shadow-lg);
+  --shadow-glow-primary: var(--ui-shadow-glow-primary);
+
+  /* Radius scale: 12–20px depending on component hierarchy. */
+  --radius-sm: 0.5rem; /* 8px — inputs, small badges */
+  --radius-md: 0.75rem; /* 12px — buttons, chips */
+  --radius-lg: 1rem; /* 16px — cards */
+  --radius-xl: 1.25rem; /* 20px — modals, elevated panels */
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Motion: 150–250ms for interface feedback, never longer. */
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+
+  --breakpoint-xs: 22.5rem; /* 360px */
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Visible, high-contrast focus ring everywhere — never suppressed. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-strong);
+  }
+
+  /* Respect reduced-motion preferences globally — Framer Motion components
+   * also check this individually (lib/motion.ts), this is the CSS-only
+   * backstop for anything animated purely via Tailwind transitions. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+}
