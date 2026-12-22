@@ -9,7 +9,12 @@ export const list = asyncHandler(async (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     data: result.users,
-    pagination: { page: result.page, limit: result.limit, total: result.total, totalPages: result.totalPages },
+    pagination: {
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+      totalPages: result.totalPages,
+    },
   });
 });
 

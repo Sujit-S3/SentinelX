@@ -130,7 +130,8 @@ describe('runDetectionForEvent', () => {
     async (status) => {
       vi.mocked(getEventById).mockResolvedValue(makeEvent());
       const registry = new DetectorRegistry();
-      const outcome: DetectionOutcome = status === 'no_finding' ? { status } : { status, reason: 'n/a' };
+      const outcome: DetectionOutcome =
+        status === 'no_finding' ? { status } : { status, reason: 'n/a' };
       registry.register(makeDetector('A', async () => outcome));
 
       await runDetectionForEvent('evt-1', registry);

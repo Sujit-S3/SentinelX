@@ -276,9 +276,9 @@ describe('detection dispatch hook (Phase 5, reliability-remediated)', () => {
 
   it('createEvent does not attempt dispatch when the write itself fails', async () => {
     vi.mocked(securityEventRepository.create).mockRejectedValue(new Error('db down'));
-    await expect(
-      createEvent({ type: 'SUSPICIOUS_IP', sourceIp: '203.0.113.7' }),
-    ).rejects.toThrow('db down');
+    await expect(createEvent({ type: 'SUSPICIOUS_IP', sourceIp: '203.0.113.7' })).rejects.toThrow(
+      'db down',
+    );
     expect(dispatchImmediately).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
-import { ZodError } from 'zod';
+import { z, ZodError } from 'zod';
 import { logger } from '../utils/logger';
 import { AppError } from '../utils/errors';
 
@@ -27,12 +27,7 @@ function respond(res: Response, status: number, body: ErrorResponseBody): void {
  * Must keep all four parameters (including the unused `next`) — Express
  * detects error-handling middleware by function arity.
  */
-export function errorHandler(
-  err: unknown,
-  req: Request,
-  res: Response,
-  _next: NextFunction,
-): void {
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
   const requestId = typeof req.id === 'string' ? req.id : undefined;
 
   if (err instanceof ZodError) {
@@ -43,7 +38,7 @@ export function errorHandler(
         code: 'VALIDATION_ERROR',
         message: 'Invalid request',
         requestId,
-        details: err.flatten(),
+        details: z.flattenError(err),
       },
     });
     return;
@@ -58,11 +53,19 @@ export function errorHandler(
   // live-integration finding: the frontend was sending exactly this
   // (`axios.post(url, null, ...)`, now fixed) and it surfaced as a 500 that
   // silently broke session restoration on every hard page reload.
-  if (err instanceof SyntaxError && 'status' in err && (err as SyntaxError & { status?: unknown }).status === 400) {
+  if (
+    err instanceof SyntaxError &&
+    'status' in err &&
+    (err as SyntaxError & { status?: unknown }).status === 400
+  ) {
     logger.warn({ err, requestId }, 'Malformed request body');
     respond(res, 400, {
       success: false,
-      error: { code: 'INVALID_REQUEST_BODY', message: 'Request body must be valid JSON', requestId },
+      error: {
+        code: 'INVALID_REQUEST_BODY',
+        message: 'Request body must be valid JSON',
+        requestId,
+      },
     });
     return;
   }

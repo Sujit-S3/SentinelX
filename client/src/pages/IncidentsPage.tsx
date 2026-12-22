@@ -34,9 +34,17 @@ const columns: DataTableColumn<Incident>[] = [
     ),
   },
   { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-  { key: 'assignedTo', header: 'Assigned to', render: (row) => row.assignedTo?.name ?? <span className="text-muted">Unassigned</span> },
+  {
+    key: 'assignedTo',
+    header: 'Assigned to',
+    render: (row) => row.assignedTo?.name ?? <span className="text-muted">Unassigned</span>,
+  },
   { key: 'createdBy', header: 'Created by', render: (row) => row.createdBy.name },
-  { key: 'createdAt', header: 'Created', render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span> },
+  {
+    key: 'createdAt',
+    header: 'Created',
+    render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span>,
+  },
 ];
 
 export function IncidentsPage() {
@@ -96,7 +104,9 @@ export function IncidentsPage() {
           onRetry={() => void query.refetch()}
           skeleton={<TableSkeleton columns={5} />}
           isEmpty={(d) => d.incidents.length === 0}
-          emptyMessage={status ? 'Nothing matched the selected filters.' : 'No active incidents — all clear.'}
+          emptyMessage={
+            status ? 'Nothing matched the selected filters.' : 'No active incidents — all clear.'
+          }
         >
           {(result) => (
             <>

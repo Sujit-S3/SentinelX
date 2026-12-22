@@ -17,7 +17,9 @@ export function Tooltip({
   const id = useId();
 
   const positionClasses =
-    side === 'right' ? 'left-full top-1/2 ml-2 -translate-y-1/2' : 'left-1/2 top-full mt-2 -translate-x-1/2';
+    side === 'right'
+      ? 'left-full top-1/2 ml-2 -translate-y-1/2'
+      : 'left-1/2 top-full mt-2 -translate-x-1/2';
 
   return (
     <span

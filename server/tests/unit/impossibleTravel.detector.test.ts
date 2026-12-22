@@ -42,7 +42,12 @@ function makePriorEvent(overrides: Partial<SecurityEvent> = {}): SecurityEvent {
   };
 }
 
-const NEW_YORK: GeoLocation = { latitude: 40.7128, longitude: -74.006, country: 'US', city: 'New York' };
+const NEW_YORK: GeoLocation = {
+  latitude: 40.7128,
+  longitude: -74.006,
+  country: 'US',
+  city: 'New York',
+};
 const TOKYO: GeoLocation = { latitude: 35.6762, longitude: 139.6503, country: 'JP', city: 'Tokyo' };
 
 function fakeGeoProvider(locations: Record<string, GeoLocation | null>): IGeoLocationProvider {
@@ -80,14 +85,18 @@ describe('ImpossibleTravelDetector', () => {
   });
 
   it('returns insufficient_data when geolocation cannot be resolved for either IP', async () => {
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
     const detector = new ImpossibleTravelDetector(fakeGeoProvider({})); // resolves everything to null
     const outcome = await detector.evaluate({ event: makeEvent() });
     expect(outcome.status).toBe('insufficient_data');
   });
 
   it('returns provider_unavailable when the geo provider throws', async () => {
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
     const throwingProvider: IGeoLocationProvider = {
       providerName: 'throwing',
       locate: async () => {
@@ -100,7 +109,9 @@ describe('ImpossibleTravelDetector', () => {
   });
 
   it('returns no_finding for a plausible-speed transition', async () => {
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
     const detector = new ImpossibleTravelDetector(
       fakeGeoProvider({
         'prior-ip': { latitude: 40.7128, longitude: -74.006, country: 'US', city: 'New York' },
@@ -115,7 +126,9 @@ describe('ImpossibleTravelDetector', () => {
     vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
       makePriorEvent({ sourceIp: 'ny-ip' }),
     );
-    const detector = new ImpossibleTravelDetector(fakeGeoProvider({ 'ny-ip': NEW_YORK, 'tokyo-ip': TOKYO }));
+    const detector = new ImpossibleTravelDetector(
+      fakeGeoProvider({ 'ny-ip': NEW_YORK, 'tokyo-ip': TOKYO }),
+    );
     const outcome = await detector.evaluate({ event: makeEvent({ sourceIp: 'tokyo-ip' }) });
     expect(outcome.status).toBe('finding');
     if (outcome.status === 'finding') {
@@ -129,7 +142,9 @@ describe('ImpossibleTravelDetector', () => {
     vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
       makePriorEvent({ sourceIp: 'ny-ip', createdAt: sameInstant }),
     );
-    const detector = new ImpossibleTravelDetector(fakeGeoProvider({ 'ny-ip': NEW_YORK, 'tokyo-ip': TOKYO }));
+    const detector = new ImpossibleTravelDetector(
+      fakeGeoProvider({ 'ny-ip': NEW_YORK, 'tokyo-ip': TOKYO }),
+    );
     const outcome = await detector.evaluate({
       event: makeEvent({ sourceIp: 'tokyo-ip', createdAt: sameInstant }),
     });

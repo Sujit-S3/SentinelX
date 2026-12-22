@@ -9,8 +9,7 @@ vi.mock('../../src/services/audit.service', async (importOriginal) => {
   return { ...actual, recordAuditLog: vi.fn().mockResolvedValue(undefined) };
 });
 vi.mock('../../src/services/securityEvent.service', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../../src/services/securityEvent.service')>();
+  const actual = await importOriginal<typeof import('../../src/services/securityEvent.service')>();
   return { ...actual, recordSecurityEvent: vi.fn().mockResolvedValue(undefined) };
 });
 // Rate limiting has its own dedicated test (tests/integration/rateLimiter.test.ts)
@@ -27,7 +26,11 @@ import { refreshTokenRepository } from '../../src/repositories/refreshToken.repo
 import { userRepository } from '../../src/repositories/user.repository';
 import { recordSecurityEvent } from '../../src/services/securityEvent.service';
 import { hashPassword } from '../../src/services/password.service';
-import { signAccessToken, signRefreshToken, hashRefreshToken } from '../../src/services/token.service';
+import {
+  signAccessToken,
+  signRefreshToken,
+  hashRefreshToken,
+} from '../../src/services/token.service';
 import * as loginProtection from '../../src/services/loginProtection.service';
 
 const VALID_PASSWORD = 'correct-horse-battery-staple';
@@ -86,8 +89,8 @@ const app = createApp();
 describe('POST /api/auth/register', () => {
   it('registers successfully and never returns passwordHash', async () => {
     vi.mocked(userRepository.findByEmail).mockResolvedValue(null);
-    vi.mocked(userRepository.create).mockImplementation(
-      async (data) => makeUser(data as Partial<User>),
+    vi.mocked(userRepository.create).mockImplementation(async (data) =>
+      makeUser(data as Partial<User>),
     );
 
     const res = await request(app)
@@ -95,7 +98,10 @@ describe('POST /api/auth/register', () => {
       .send({ email: 'new@example.com', password: 'a-long-enough-password', name: 'New User' });
 
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ success: true, data: { user: { email: 'new@example.com', role: 'VIEWER' } } });
+    expect(res.body).toMatchObject({
+      success: true,
+      data: { user: { email: 'new@example.com', role: 'VIEWER' } },
+    });
     expect(res.body.data.user).not.toHaveProperty('passwordHash');
   });
 
@@ -371,8 +377,8 @@ describe('POST /api/auth/logout', () => {
 
   it(
     'a live-infrastructure regression: the refresh cookie set at login is actually sent to — and ' +
-      'revoked by — /api/auth/logout through a real, path-scoping-aware cookie jar (supertest\'s ' +
-      "agent), not just a manually-injected Cookie header. The cookie was previously scoped to " +
+      "revoked by — /api/auth/logout through a real, path-scoping-aware cookie jar (supertest's " +
+      'agent), not just a manually-injected Cookie header. The cookie was previously scoped to ' +
       'exactly /api/auth/refresh, a different path from /api/auth/logout, so a real browser (or ' +
       'any client that honors cookie Path attributes) never attached it to the logout request — ' +
       'logout looked like it succeeded (200) but never actually revoked the session',
@@ -381,9 +387,13 @@ describe('POST /api/auth/logout', () => {
       vi.mocked(userRepository.update).mockResolvedValue(makeUser());
       const agent = request.agent(app);
 
-      await agent.post('/api/auth/login').send({ email: 'analyst@example.com', password: VALID_PASSWORD });
+      await agent
+        .post('/api/auth/login')
+        .send({ email: 'analyst@example.com', password: VALID_PASSWORD });
       const created = vi.mocked(refreshTokenRepository.create).mock.calls.at(-1)?.[0];
-      vi.mocked(refreshTokenRepository.findById).mockResolvedValue(makeRefreshTokenRow(created ?? {}));
+      vi.mocked(refreshTokenRepository.findById).mockResolvedValue(
+        makeRefreshTokenRow(created ?? {}),
+      );
 
       // No manual Cookie header — the agent decides what to send based on
       // the real Set-Cookie attributes it received from login.

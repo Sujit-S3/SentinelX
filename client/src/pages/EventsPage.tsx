@@ -34,9 +34,21 @@ const columns: DataTableColumn<SecurityEvent>[] = [
     sticky: true,
     render: (row) => <SeverityBadge severity={row.severity} />,
   },
-  { key: 'type', header: 'Type', render: (row) => <span className="font-mono text-xs">{row.type}</span> },
-  { key: 'sourceIp', header: 'Source IP', render: (row) => <span className="font-mono text-xs">{row.sourceIp}</span> },
-  { key: 'createdAt', header: 'Time', render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span> },
+  {
+    key: 'type',
+    header: 'Type',
+    render: (row) => <span className="font-mono text-xs">{row.type}</span>,
+  },
+  {
+    key: 'sourceIp',
+    header: 'Source IP',
+    render: (row) => <span className="font-mono text-xs">{row.sourceIp}</span>,
+  },
+  {
+    key: 'createdAt',
+    header: 'Time',
+    render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span>,
+  },
 ];
 
 export function EventsPage() {
@@ -71,7 +83,10 @@ export function EventsPage() {
 
   return (
     <div>
-      <PageHeader title="Security Events" description="The raw event stream that feeds detection." />
+      <PageHeader
+        title="Security Events"
+        description="The raw event stream that feeds detection."
+      />
 
       <Card className="mb-4 flex flex-wrap items-end gap-3 p-4">
         <SelectField
@@ -152,8 +167,18 @@ export function EventsPage() {
           onRetry={() => void query.refetch()}
           skeleton={<TableSkeleton columns={4} />}
           isEmpty={(d) => d.events.length === 0}
-          emptyMessage={hasFilters ? 'Nothing matched the selected filters.' : 'No security events detected yet.'}
-          emptyAction={hasFilters ? <Button variant="ghost" size="sm" onClick={resetFilters}>Clear filters</Button> : undefined}
+          emptyMessage={
+            hasFilters
+              ? 'Nothing matched the selected filters.'
+              : 'No security events detected yet.'
+          }
+          emptyAction={
+            hasFilters ? (
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                Clear filters
+              </Button>
+            ) : undefined
+          }
         >
           {(result) => (
             <>

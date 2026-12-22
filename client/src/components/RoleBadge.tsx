@@ -9,7 +9,9 @@ const ROLE_CONFIG: Record<Role, { text: string; bg: string; border: string }> = 
 export function RoleBadge({ role, className = '' }: { role: Role; className?: string }) {
   const config = ROLE_CONFIG[role];
   return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${config.text} ${config.bg} ${config.border} ${className}`}>
+    <span
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${config.text} ${config.bg} ${config.border} ${className}`}
+    >
       {role}
     </span>
   );

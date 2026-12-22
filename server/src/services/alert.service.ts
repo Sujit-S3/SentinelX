@@ -16,7 +16,12 @@ import { userRepository } from '../repositories/user.repository';
 import { AuditAction, recordAuditLog } from './audit.service';
 import { toSafeSecurityEvent, type SafeSecurityEvent } from './securityEvent.service';
 import type { AuthenticatedUser, RequestContext } from '../types/auth';
-import { ConflictError, InvalidStateTransitionError, NotFoundError, ValidationError } from '../utils/errors';
+import {
+  ConflictError,
+  InvalidStateTransitionError,
+  NotFoundError,
+  ValidationError,
+} from '../utils/errors';
 import { logger } from '../utils/logger';
 
 const ALERT_TITLES: Record<string, string> = {
@@ -463,7 +468,11 @@ async function maybeAcknowledgeAlert(
   context: RequestContext,
 ): Promise<void> {
   if (alert.status !== 'OPEN') return;
-  const updatedCount = await alertRepository.updateStatusConditional(alert.id, 'OPEN', 'ACKNOWLEDGED');
+  const updatedCount = await alertRepository.updateStatusConditional(
+    alert.id,
+    'OPEN',
+    'ACKNOWLEDGED',
+  );
   if (updatedCount === 0) return; // lost a race to another status change — fine, not this function's job to retry
   await recordAuditLog({
     actorId: actor.id,

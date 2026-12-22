@@ -12,7 +12,10 @@ vi.mock('../../src/repositories/prismaClient', () => ({
 import { dashboardRepository } from '../../src/repositories/dashboard.repository';
 import { prisma } from '../../src/repositories/prismaClient';
 
-const RANGE = { start: new Date('2026-01-01T00:00:00.000Z'), end: new Date('2026-01-02T00:00:00.000Z') };
+const RANGE = {
+  start: new Date('2026-01-01T00:00:00.000Z'),
+  end: new Date('2026-01-02T00:00:00.000Z'),
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -39,11 +42,20 @@ describe('dashboardRepository.countEventsInRange', () => {
 
 describe('dashboardRepository.countDistinctSourceIpsForTypes (suspiciousIps)', () => {
   it('filters by the given type list and range, and counts distinct sourceIp rows', async () => {
-    vi.mocked(prisma.securityEvent.findMany).mockResolvedValue([{ sourceIp: '1.1.1.1' }, { sourceIp: '2.2.2.2' }] as never);
-    const result = await dashboardRepository.countDistinctSourceIpsForTypes(RANGE, ['SUSPICIOUS_IP', 'API_ABUSE']);
+    vi.mocked(prisma.securityEvent.findMany).mockResolvedValue([
+      { sourceIp: '1.1.1.1' },
+      { sourceIp: '2.2.2.2' },
+    ] as never);
+    const result = await dashboardRepository.countDistinctSourceIpsForTypes(RANGE, [
+      'SUSPICIOUS_IP',
+      'API_ABUSE',
+    ]);
     expect(result).toBe(2);
     expect(prisma.securityEvent.findMany).toHaveBeenCalledWith({
-      where: { type: { in: ['SUSPICIOUS_IP', 'API_ABUSE'] }, createdAt: { gte: RANGE.start, lte: RANGE.end } },
+      where: {
+        type: { in: ['SUSPICIOUS_IP', 'API_ABUSE'] },
+        createdAt: { gte: RANGE.start, lte: RANGE.end },
+      },
       select: { sourceIp: true },
       distinct: ['sourceIp'],
     });
@@ -89,7 +101,10 @@ describe('dashboardRepository trend-bucket queries (raw SQL)', () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
     await dashboardRepository.eventTrendBuckets('hour', RANGE);
     expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
-    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as { values: unknown[]; strings: string[] };
+    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as {
+      values: unknown[];
+      strings: string[];
+    };
     expect(sqlArg.values).toEqual(['hour', RANGE.start, RANGE.end]);
     const text = sqlArg.strings.join('?');
     expect(text).toContain('"SecurityEvent"');
@@ -101,7 +116,10 @@ describe('dashboardRepository trend-bucket queries (raw SQL)', () => {
   it('alertTrendBuckets queries the Alert table with the same bucketing shape', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
     await dashboardRepository.alertTrendBuckets('day', RANGE);
-    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as { values: unknown[]; strings: string[] };
+    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as {
+      values: unknown[];
+      strings: string[];
+    };
     expect(sqlArg.values).toEqual(['day', RANGE.start, RANGE.end]);
     expect(sqlArg.strings.join('?')).toContain('"Alert"');
   });
@@ -109,7 +127,10 @@ describe('dashboardRepository trend-bucket queries (raw SQL)', () => {
   it('incidentTrendBuckets queries the Incident table with the same bucketing shape', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
     await dashboardRepository.incidentTrendBuckets('day', RANGE);
-    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as { values: unknown[]; strings: string[] };
+    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as {
+      values: unknown[];
+      strings: string[];
+    };
     expect(sqlArg.values).toEqual(['day', RANGE.start, RANGE.end]);
     expect(sqlArg.strings.join('?')).toContain('"Incident"');
   });
@@ -117,7 +138,10 @@ describe('dashboardRepository trend-bucket queries (raw SQL)', () => {
   it('never interpolates the interval/dates directly into SQL text — every dynamic value travels as a bound parameter', async () => {
     vi.mocked(prisma.$queryRaw).mockResolvedValue([]);
     await dashboardRepository.eventTrendBuckets('hour', RANGE);
-    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as { values: unknown[]; strings: string[] };
+    const sqlArg = vi.mocked(prisma.$queryRaw).mock.calls[0]?.[0] as {
+      values: unknown[];
+      strings: string[];
+    };
     const staticText = sqlArg.strings.join('');
     expect(staticText).not.toContain('hour');
     expect(staticText).not.toContain(RANGE.start.toISOString());
@@ -206,7 +230,10 @@ describe('dashboardRepository enrichment queries (failed logins / alerts for kno
     await dashboardRepository.failedLoginCountsForSourceIps(RANGE, ['1.1.1.1', '2.2.2.2']);
     expect(prisma.securityEvent.groupBy).toHaveBeenCalledTimes(1);
     const call = vi.mocked(prisma.securityEvent.groupBy).mock.calls[0]?.[0];
-    expect(call?.where).toMatchObject({ type: 'LOGIN_FAILURE', sourceIp: { in: ['1.1.1.1', '2.2.2.2'] } });
+    expect(call?.where).toMatchObject({
+      type: 'LOGIN_FAILURE',
+      sourceIp: { in: ['1.1.1.1', '2.2.2.2'] },
+    });
   });
 
   it('failedLoginCountsForSourceIps short-circuits to [] without a query when given no IPs', async () => {

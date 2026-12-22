@@ -1,5 +1,12 @@
 import { apiClient } from '../client';
-import type { Alert, AlertDetail, AlertSeverity, AlertStatus, ApiSuccess, Pagination } from '../../../types/api';
+import type {
+  Alert,
+  AlertDetail,
+  AlertSeverity,
+  AlertStatus,
+  ApiSuccess,
+  Pagination,
+} from '../../../types/api';
 
 export interface ListAlertsParams {
   status?: AlertStatus;
@@ -33,13 +40,17 @@ export async function getAlertById(id: string): Promise<AlertDetail> {
  *  call can still legitimately come back 409 if another analyst changed
  *  the status first. */
 export async function changeAlertStatus(id: string, status: AlertStatus): Promise<Alert> {
-  const { data } = await apiClient.patch<ApiSuccess<{ alert: Alert }>>(`/api/alerts/${id}/status`, { status });
+  const { data } = await apiClient.patch<ApiSuccess<{ alert: Alert }>>(`/api/alerts/${id}/status`, {
+    status,
+  });
   return data.data.alert;
 }
 
 /** ADMIN/ANALYST only. `userId: null` unassigns. */
 export async function assignAlert(id: string, userId: string | null): Promise<Alert> {
-  const { data } = await apiClient.patch<ApiSuccess<{ alert: Alert }>>(`/api/alerts/${id}/assign`, { userId });
+  const { data } = await apiClient.patch<ApiSuccess<{ alert: Alert }>>(`/api/alerts/${id}/assign`, {
+    userId,
+  });
   return data.data.alert;
 }
 
@@ -51,6 +62,8 @@ export interface PromoteAlertResult {
 /** ADMIN/ANALYST only. Idempotent — promoting an already-promoted alert
  *  returns its existing incident rather than erroring. */
 export async function promoteAlertToIncident(id: string): Promise<PromoteAlertResult> {
-  const { data } = await apiClient.post<ApiSuccess<PromoteAlertResult>>(`/api/alerts/${id}/promote-to-incident`);
+  const { data } = await apiClient.post<ApiSuccess<PromoteAlertResult>>(
+    `/api/alerts/${id}/promote-to-incident`,
+  );
   return data.data;
 }

@@ -1,6 +1,9 @@
 import type { DetectionDispatch, DetectionDispatchStatus } from '@prisma/client';
 import { config } from '../config';
-import { detectionDispatchRepository, truncateError } from '../repositories/detectionDispatch.repository';
+import {
+  detectionDispatchRepository,
+  truncateError,
+} from '../repositories/detectionDispatch.repository';
 import { logger } from '../utils/logger';
 import { enqueueDetectionJob } from './detectionQueue';
 
@@ -44,7 +47,12 @@ function computeFailureOutcome(attempts: number, err: unknown): FailureOutcome {
 function logFailureOutcome(dispatch: DispatchLike, outcome: FailureOutcome): void {
   if (outcome.permanent) {
     logger.error(
-      { dispatchId: dispatch.id, eventId: dispatch.eventId, attempts: outcome.attempts, lastError: outcome.lastError },
+      {
+        dispatchId: dispatch.id,
+        eventId: dispatch.eventId,
+        attempts: outcome.attempts,
+        lastError: outcome.lastError,
+      },
       'Detection dispatch permanently failed after exhausting retries — event was never eligible for detection processing',
     );
   } else {
@@ -78,7 +86,12 @@ export async function recordDispatchFailure(dispatch: DispatchLike, err: unknown
   // that no mocked test caught, since mocks never validate against the
   // real schema.
   const { status, attempts, availableAt, lastError } = outcome;
-  await detectionDispatchRepository.reschedule(dispatch.id, { status, attempts, availableAt, lastError });
+  await detectionDispatchRepository.reschedule(dispatch.id, {
+    status,
+    attempts,
+    availableAt,
+    lastError,
+  });
   logFailureOutcome(dispatch, outcome);
 }
 

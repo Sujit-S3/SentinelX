@@ -83,10 +83,12 @@ describe('generateOpenApiDocument', () => {
 
   it('the two status-transition endpoints document 409 for illegal/conflicting transitions', () => {
     const doc = generateOpenApiDocument();
-    expect(Object.keys(doc.paths?.['/api/alerts/{id}/status']?.patch?.responses ?? {})).toContain('409');
-    expect(Object.keys(doc.paths?.['/api/incidents/{id}/status']?.patch?.responses ?? {})).toContain(
+    expect(Object.keys(doc.paths?.['/api/alerts/{id}/status']?.patch?.responses ?? {})).toContain(
       '409',
     );
+    expect(
+      Object.keys(doc.paths?.['/api/incidents/{id}/status']?.patch?.responses ?? {}),
+    ).toContain('409');
   });
 
   it('auth endpoints document only the response codes they can actually produce (no bearer 401/403 on public routes)', () => {
@@ -95,7 +97,12 @@ describe('generateOpenApiDocument', () => {
     // Public — no requireAuth/requireRole in the middleware chain at all,
     // so a generic "missing access token" 401 or a role-based 403 would be
     // a documented response the route structurally cannot produce.
-    for (const path of ['/api/auth/register', '/api/auth/login', '/api/auth/refresh', '/api/auth/logout']) {
+    for (const path of [
+      '/api/auth/register',
+      '/api/auth/login',
+      '/api/auth/refresh',
+      '/api/auth/logout',
+    ]) {
       const op = doc.paths?.[path]?.post;
       expect(op?.security).not.toEqual([{ bearerAuth: [] }]);
       expect(Object.keys(op?.responses ?? {})).not.toContain('403');
@@ -104,8 +111,12 @@ describe('generateOpenApiDocument', () => {
     // login does produce a real (generically-worded) 401 for bad credentials.
     expect(Object.keys(doc.paths?.['/api/auth/login']?.post?.responses ?? {})).toContain('401');
     // register/logout never do.
-    expect(Object.keys(doc.paths?.['/api/auth/register']?.post?.responses ?? {})).not.toContain('401');
-    expect(Object.keys(doc.paths?.['/api/auth/logout']?.post?.responses ?? {})).not.toContain('401');
+    expect(Object.keys(doc.paths?.['/api/auth/register']?.post?.responses ?? {})).not.toContain(
+      '401',
+    );
+    expect(Object.keys(doc.paths?.['/api/auth/logout']?.post?.responses ?? {})).not.toContain(
+      '401',
+    );
 
     // refresh/logout authenticate via the httpOnly cookie, not a bearer token.
     expect(doc.paths?.['/api/auth/refresh']?.post?.security).toEqual([{ cookieAuth: [] }]);
@@ -122,7 +133,9 @@ describe('generateOpenApiDocument', () => {
     const doc = generateOpenApiDocument();
     for (const op of [doc.paths?.['/api/users']?.get, doc.paths?.['/api/users/{id}']?.get]) {
       expect(op?.security).toEqual([{ bearerAuth: [] }]);
-      expect(Object.keys(op?.responses ?? {})).toEqual(expect.arrayContaining(['401', '403', '500']));
+      expect(Object.keys(op?.responses ?? {})).toEqual(
+        expect.arrayContaining(['401', '403', '500']),
+      );
     }
     expect(Object.keys(doc.paths?.['/api/users/{id}']?.get?.responses ?? {})).toContain('404');
   });
@@ -146,14 +159,25 @@ describe('generateOpenApiDocument', () => {
     );
     const paramNames = (op?.parameters ?? []).map((p) => ('name' in p ? p.name : undefined));
     expect(paramNames).toEqual(
-      expect.arrayContaining(['action', 'resourceType', 'resourceId', 'actorId', 'startDate', 'endDate', 'page', 'limit']),
+      expect.arrayContaining([
+        'action',
+        'resourceType',
+        'resourceId',
+        'actorId',
+        'startDate',
+        'endDate',
+        'page',
+        'limit',
+      ]),
     );
   });
 
   it('every dashboard endpoint documents its own query parameters', () => {
     const doc = generateOpenApiDocument();
     const paramNamesOf = (op?: { parameters?: unknown[] }) =>
-      (op?.parameters ?? []).map((p) => (p && typeof p === 'object' && 'name' in p ? p.name : undefined));
+      (op?.parameters ?? []).map((p) =>
+        p && typeof p === 'object' && 'name' in p ? p.name : undefined,
+      );
 
     expect(paramNamesOf(doc.paths?.['/api/dashboard/summary']?.get)).toEqual(
       expect.arrayContaining(['startDate', 'endDate']),

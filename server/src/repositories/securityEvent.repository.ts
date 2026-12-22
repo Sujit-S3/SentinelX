@@ -1,4 +1,10 @@
-import type { AlertSeverity, DetectionDispatch, EventType, Prisma, SecurityEvent } from '@prisma/client';
+import type {
+  AlertSeverity,
+  DetectionDispatch,
+  EventType,
+  Prisma,
+  SecurityEvent,
+} from '@prisma/client';
 import { prisma } from './prismaClient';
 
 /** What `create` actually returns — the event plus the durable dispatch
@@ -95,7 +101,9 @@ export const securityEventRepository = {
     // future change that breaks it fails loudly here instead of as a
     // confusing null-dereference downstream.
     if (!event.detectionDispatch) {
-      throw new Error('SecurityEvent created without its DetectionDispatch row — nested write invariant violated');
+      throw new Error(
+        'SecurityEvent created without its DetectionDispatch row — nested write invariant violated',
+      );
     }
     return { ...event, detectionDispatch: event.detectionDispatch };
   },
@@ -104,7 +112,9 @@ export const securityEventRepository = {
     return prisma.securityEvent.findUnique({ where: { id } });
   },
 
-  async list(options: ListSecurityEventsOptions): Promise<{ events: SecurityEvent[]; total: number }> {
+  async list(
+    options: ListSecurityEventsOptions,
+  ): Promise<{ events: SecurityEvent[]; total: number }> {
     const where = buildWhere(options.filters);
     // Fixed, non-negotiable order — no client-controlled ORDER BY (see
     // docs/architecture.md's Sorting policy). Matches the type/severity/

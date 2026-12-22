@@ -28,13 +28,19 @@ const columns: DataTableColumn<User>[] = [
     key: 'isActive',
     header: 'Status',
     render: (row) => (
-      <span className={`inline-flex items-center gap-1.5 text-sm ${row.isActive ? 'text-primary' : 'text-muted'}`}>
+      <span
+        className={`inline-flex items-center gap-1.5 text-sm ${row.isActive ? 'text-primary' : 'text-muted'}`}
+      >
         <span className={`h-1.5 w-1.5 rounded-full ${row.isActive ? 'bg-primary' : 'bg-muted'}`} />
         {row.isActive ? 'Active' : 'Inactive'}
       </span>
     ),
   },
-  { key: 'createdAt', header: 'Created', render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span> },
+  {
+    key: 'createdAt',
+    header: 'Created',
+    render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span>,
+  },
 ];
 
 export function UsersPage() {

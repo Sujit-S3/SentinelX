@@ -22,7 +22,8 @@
     "test:server": "npm run test -w server",
     "test:client": "npm run test -w client",
     "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "db:seed": "npm run prisma:seed -w server"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
@@ -34,9 +35,6 @@
     "prettier": "^3.4.2",
     "typescript-eslint": "^8.20.0"
   },
-  "overrides": {
-    "deepmerge-ts": "^8.0.0"
-  },
   "allowScripts": {
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true,
@@ -45,5 +43,8 @@
     "argon2@0.41.1": true,
     "@scarf/scarf": false,
     "msgpackr-extract@3.0.4": true
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

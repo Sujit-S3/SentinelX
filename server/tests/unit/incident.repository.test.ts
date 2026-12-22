@@ -65,13 +65,22 @@ describe('incidentRepository.updateStatusConditional', () => {
 
   it('returns 0 when the row no longer matches the expected status', async () => {
     vi.mocked(prisma.incident.updateMany).mockResolvedValue({ count: 0 });
-    const count = await incidentRepository.updateStatusConditional('incident-1', 'OPEN', 'INVESTIGATING');
+    const count = await incidentRepository.updateStatusConditional(
+      'incident-1',
+      'OPEN',
+      'INVESTIGATING',
+    );
     expect(count).toBe(0);
   });
 
   it('can explicitly clear resolvedAt (null) when leaving RESOLVED', async () => {
     vi.mocked(prisma.incident.updateMany).mockResolvedValue({ count: 1 });
-    await incidentRepository.updateStatusConditional('incident-1', 'RESOLVED', 'INVESTIGATING', null);
+    await incidentRepository.updateStatusConditional(
+      'incident-1',
+      'RESOLVED',
+      'INVESTIGATING',
+      null,
+    );
     const call = vi.mocked(prisma.incident.updateMany).mock.calls[0]?.[0];
     expect(call?.data).toEqual({ status: 'INVESTIGATING', resolvedAt: null });
   });

@@ -1,4 +1,12 @@
-import type { Alert, AlertSeverity, AlertStatus, EventType, Incident, IncidentStatus, SecurityEvent } from '@prisma/client';
+import type {
+  Alert,
+  AlertSeverity,
+  AlertStatus,
+  EventType,
+  Incident,
+  IncidentStatus,
+  SecurityEvent,
+} from '@prisma/client';
 import { Prisma } from '@prisma/client';
 import type { DashboardInterval } from '../validators/dashboard.validators';
 import { prisma } from './prismaClient';
@@ -45,7 +53,10 @@ export const dashboardRepository = {
    *  SUSPICIOUS_EVENT_TYPES, passed in here. `type IN (...)` against the
    *  existing [type, createdAt] index lets Postgres range-scan each
    *  matching type's slice rather than a full scan. */
-  async countDistinctSourceIpsForTypes(range: DateRange, types: readonly EventType[]): Promise<number> {
+  async countDistinctSourceIpsForTypes(
+    range: DateRange,
+    types: readonly EventType[],
+  ): Promise<number> {
     const rows = await prisma.securityEvent.findMany({
       where: { type: { in: [...types] }, createdAt: rangeWhere(range) },
       select: { sourceIp: true },
@@ -120,7 +131,9 @@ export const dashboardRepository = {
     interval: DashboardInterval,
     range: DateRange,
   ): Promise<{ bucket: Date; eventCount: number; failedLoginCount: number }[]> {
-    return prisma.$queryRaw<{ bucket: Date; eventCount: number; failedLoginCount: number }[]>(Prisma.sql`
+    return prisma.$queryRaw<
+      { bucket: Date; eventCount: number; failedLoginCount: number }[]
+    >(Prisma.sql`
       SELECT
         (date_trunc(${interval}, "createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS bucket,
         count(*)::int AS "eventCount",
@@ -133,7 +146,10 @@ export const dashboardRepository = {
   },
 
   /** Same bucketing approach as eventTrendBuckets — see its doc comment. */
-  alertTrendBuckets(interval: DashboardInterval, range: DateRange): Promise<{ bucket: Date; alertCount: number }[]> {
+  alertTrendBuckets(
+    interval: DashboardInterval,
+    range: DateRange,
+  ): Promise<{ bucket: Date; alertCount: number }[]> {
     return prisma.$queryRaw<{ bucket: Date; alertCount: number }[]>(Prisma.sql`
       SELECT
         (date_trunc(${interval}, "createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS bucket,
@@ -168,7 +184,9 @@ export const dashboardRepository = {
   /** A real-column groupBy (severity is an actual field, not a truncated
    *  expression) — unlike trend bucketing, Prisma's native API fully
    *  covers this, so no raw SQL is used here. */
-  async alertSeverityDistribution(range: DateRange): Promise<{ severity: AlertSeverity; count: number }[]> {
+  async alertSeverityDistribution(
+    range: DateRange,
+  ): Promise<{ severity: AlertSeverity; count: number }[]> {
     const rows = await prisma.alert.groupBy({
       by: ['severity'],
       where: { createdAt: rangeWhere(range) },
@@ -219,7 +237,10 @@ export const dashboardRepository = {
    *  excludes empty/'unknown' IPs (see EXCLUDED_SOURCE_IPS). Ordered by
    *  count desc, then sourceIp asc as a deterministic tiebreaker (Prisma's
    *  groupBy has no natural secondary key for tied counts otherwise). */
-  async topSourcesByEventCount(range: DateRange, limit: number): Promise<{ sourceIp: string; eventCount: number }[]> {
+  async topSourcesByEventCount(
+    range: DateRange,
+    limit: number,
+  ): Promise<{ sourceIp: string; eventCount: number }[]> {
     const rows = await prisma.securityEvent.groupBy({
       by: ['sourceIp'],
       where: { createdAt: rangeWhere(range), sourceIp: { notIn: EXCLUDED_SOURCE_IPS } },

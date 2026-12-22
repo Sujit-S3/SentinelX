@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { z } from 'zod';
 import { Button } from '../components/Button';
 import { TextField } from '../components/form';
 import { ApiError } from '../lib/api/errors';
@@ -25,8 +26,12 @@ export function RegisterPage() {
 
     const result = registerSchema.safeParse({ email, password, name });
     if (!result.success) {
-      const flat = result.error.flatten().fieldErrors;
-      setFieldErrors({ email: flat.email?.[0], password: flat.password?.[0], name: flat.name?.[0] });
+      const flat = z.flattenError(result.error).fieldErrors;
+      setFieldErrors({
+        email: flat.email?.[0],
+        password: flat.password?.[0],
+        name: flat.name?.[0],
+      });
       return;
     }
     setFieldErrors({});
@@ -50,18 +55,37 @@ export function RegisterPage() {
       <div>
         <h1 className="font-display text-xl font-semibold text-text">Create an account</h1>
         <p className="mt-1 text-xs text-muted">
-          New accounts start as a read-only Viewer. Ask an administrator to elevate access if needed.
+          New accounts start as a read-only Viewer. Ask an administrator to elevate access if
+          needed.
         </p>
       </div>
 
       {formError && (
-        <p role="alert" className="rounded-md border border-high/25 bg-high-soft px-3 py-2 text-sm text-high">
+        <p
+          role="alert"
+          className="rounded-md border border-high/25 bg-high-soft px-3 py-2 text-sm text-high"
+        >
           {formError}
         </p>
       )}
 
-      <TextField label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} required />
-      <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email} required />
+      <TextField
+        label="Name"
+        autoComplete="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        error={fieldErrors.name}
+        required
+      />
+      <TextField
+        label="Email"
+        type="email"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        error={fieldErrors.email}
+        required
+      />
       <TextField
         label="Password"
         type="password"

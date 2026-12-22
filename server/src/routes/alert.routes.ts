@@ -19,7 +19,12 @@ export const alertRouter = Router();
 // matrix in docs/architecture.md's "Alert Management & Incident Response".
 alertRouter.use(requireAuth);
 
-alertRouter.get('/', requireRole('ADMIN', 'ANALYST', 'VIEWER'), validate(listAlertsSchema), alertController.list);
+alertRouter.get(
+  '/',
+  requireRole('ADMIN', 'ANALYST', 'VIEWER'),
+  validate(listAlertsSchema),
+  alertController.list,
+);
 
 alertRouter.get(
   '/:id',

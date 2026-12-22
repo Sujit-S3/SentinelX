@@ -31,7 +31,11 @@ export function Toaster() {
             >
               <Icon className="mt-0.5 h-4 w-4 shrink-0" />
               <p className="flex-1 text-text">{item.message}</p>
-              <button aria-label="Dismiss notification" onClick={() => dismissToast(item.id)} className="shrink-0 opacity-70 hover:opacity-100">
+              <button
+                aria-label="Dismiss notification"
+                onClick={() => dismissToast(item.id)}
+                className="shrink-0 opacity-70 hover:opacity-100"
+              >
                 <CloseIcon className="h-3.5 w-3.5" />
               </button>
             </motion.div>

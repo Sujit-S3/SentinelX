@@ -1,4 +1,11 @@
-import type { Alert, AlertSeverity, EventType, Incident, IncidentStatus, SecurityEvent } from '@prisma/client';
+import type {
+  Alert,
+  AlertSeverity,
+  EventType,
+  Incident,
+  IncidentStatus,
+  SecurityEvent,
+} from '@prisma/client';
 import { dashboardRepository, type DateRange } from '../repositories/dashboard.repository';
 import type { DashboardInterval } from '../validators/dashboard.validators';
 import { ValidationError } from '../utils/errors';
@@ -90,7 +97,10 @@ export function resolveDateRange(input: DateRangeInput): DateRange {
  * hours -> hourly" default case with headroom), anything wider
  * auto-selects daily — deterministic and documented, never arbitrary.
  */
-export function resolveInterval(requested: DashboardInterval | undefined, range: DateRange): DashboardInterval {
+export function resolveInterval(
+  requested: DashboardInterval | undefined,
+  range: DateRange,
+): DashboardInterval {
   if (requested) return requested;
   return range.end.getTime() - range.start.getTime() <= AUTO_INTERVAL_THRESHOLD_MS ? 'hour' : 'day';
 }
@@ -165,16 +175,23 @@ export interface DashboardSummary {
 export async function getSummary(input: DateRangeInput): Promise<DashboardSummary> {
   const range = resolveDateRange(input);
 
-  const [totalEvents, failedLogins, suspiciousIps, criticalAlerts, resolvedAlerts, openAlerts, activeIncidents] =
-    await Promise.all([
-      dashboardRepository.countEventsInRange(range),
-      dashboardRepository.countEventsInRange(range, 'LOGIN_FAILURE'),
-      dashboardRepository.countDistinctSourceIpsForTypes(range, SUSPICIOUS_EVENT_TYPES),
-      dashboardRepository.countAlertsInRange(range, { severity: 'CRITICAL' }),
-      dashboardRepository.countAlertsInRange(range, { status: 'RESOLVED' }),
-      dashboardRepository.countOpenAlerts(),
-      dashboardRepository.countActiveIncidents(ACTIVE_INCIDENT_STATUSES),
-    ]);
+  const [
+    totalEvents,
+    failedLogins,
+    suspiciousIps,
+    criticalAlerts,
+    resolvedAlerts,
+    openAlerts,
+    activeIncidents,
+  ] = await Promise.all([
+    dashboardRepository.countEventsInRange(range),
+    dashboardRepository.countEventsInRange(range, 'LOGIN_FAILURE'),
+    dashboardRepository.countDistinctSourceIpsForTypes(range, SUSPICIOUS_EVENT_TYPES),
+    dashboardRepository.countAlertsInRange(range, { severity: 'CRITICAL' }),
+    dashboardRepository.countAlertsInRange(range, { status: 'RESOLVED' }),
+    dashboardRepository.countOpenAlerts(),
+    dashboardRepository.countActiveIncidents(ACTIVE_INCIDENT_STATUSES),
+  ]);
 
   return {
     range: { startDate: range.start, endDate: range.end },
@@ -206,7 +223,10 @@ export interface TrendsResult {
   points: TrendPoint[];
 }
 
-export async function getTrends(input: DateRangeInput, requestedInterval?: DashboardInterval): Promise<TrendsResult> {
+export async function getTrends(
+  input: DateRangeInput,
+  requestedInterval?: DashboardInterval,
+): Promise<TrendsResult> {
   const range = resolveDateRange(input);
   const interval = resolveInterval(requestedInterval, range);
   assertBucketCountWithinLimit(range, interval);
@@ -256,7 +276,9 @@ export interface SeverityDistributionResult {
  *  security conditions; raw events don't (see docs/architecture.md).
  *  Zero-filled and returned in fixed LOW->CRITICAL order (SEVERITY_ORDER),
  *  never alphabetical or however the database happened to group them. */
-export async function getSeverityDistribution(input: DateRangeInput): Promise<SeverityDistributionResult> {
+export async function getSeverityDistribution(
+  input: DateRangeInput,
+): Promise<SeverityDistributionResult> {
   const range = resolveDateRange(input);
   const rows = await dashboardRepository.alertSeverityDistribution(range);
   const countBySeverity = new Map(rows.map((row) => [row.severity, row.count]));
@@ -373,7 +395,10 @@ export interface TopSourcesResult {
  *  (never one per source IP), merged here. Ordering is fixed by the first
  *  query (event count desc, sourceIp asc tiebreak) and preserved through
  *  the merge — the enrichment queries never reorder the result. */
-export async function getTopSources(input: DateRangeInput, limit: number): Promise<TopSourcesResult> {
+export async function getTopSources(
+  input: DateRangeInput,
+  limit: number,
+): Promise<TopSourcesResult> {
   const range = resolveDateRange(input);
 
   const topSources = await dashboardRepository.topSourcesByEventCount(range, limit);
@@ -383,7 +408,9 @@ export async function getTopSources(input: DateRangeInput, limit: number): Promi
     dashboardRepository.failedLoginCountsForSourceIps(range, sourceIps),
     dashboardRepository.alertCountsForSourceIps(range, sourceIps),
   ]);
-  const failedLoginsByIp = new Map(failedLoginRows.map((row) => [row.sourceIp, row.failedLoginCount]));
+  const failedLoginsByIp = new Map(
+    failedLoginRows.map((row) => [row.sourceIp, row.failedLoginCount]),
+  );
   const alertsByIp = new Map(alertRows.map((row) => [row.sourceIp, row.alertCount]));
 
   const sources = topSources.map((row) => ({

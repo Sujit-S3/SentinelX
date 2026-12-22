@@ -1,8 +1,21 @@
-import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { useChartColors } from './chartColors';
 import type { DashboardTrends } from '../../types/api';
 
-const bucketFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric' });
+const bucketFormatter = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+});
 
 function ChartTooltip({
   active,
@@ -17,7 +30,14 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border px-3 py-2 text-xs shadow-lg" style={{ background: colors.tooltipBg, borderColor: colors.tooltipBorder, color: colors.tooltipText }}>
+    <div
+      className="rounded-lg border px-3 py-2 text-xs shadow-lg"
+      style={{
+        background: colors.tooltipBg,
+        borderColor: colors.tooltipBorder,
+        color: colors.tooltipText,
+      }}
+    >
       <p className="mb-1.5 font-medium">{label}</p>
       <div className="flex flex-col gap-1">
         {payload.map((entry) => (
@@ -32,7 +52,13 @@ function ChartTooltip({
   );
 }
 
-export function TrendsChart({ trends, height = 288 }: { trends: DashboardTrends; height?: number }) {
+export function TrendsChart({
+  trends,
+  height = 288,
+}: {
+  trends: DashboardTrends;
+  height?: number;
+}) {
   const colors = useChartColors();
   const data = trends.points.map((point) => ({
     ...point,
@@ -71,17 +97,58 @@ export function TrendsChart({ trends, height = 288 }: { trends: DashboardTrends;
             </linearGradient>
           </defs>
           <CartesianGrid stroke={colors.grid} strokeDasharray="3 5" vertical={false} />
-          <XAxis dataKey="label" stroke={colors.axis} fontSize={11} tickLine={false} axisLine={{ stroke: colors.grid }} minTickGap={24} />
-          <YAxis stroke={colors.axis} fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} width={36} />
-          <Tooltip content={<ChartTooltip colors={colors} />} cursor={{ stroke: colors.axis, strokeDasharray: '3 3' }} />
+          <XAxis
+            dataKey="label"
+            stroke={colors.axis}
+            fontSize={11}
+            tickLine={false}
+            axisLine={{ stroke: colors.grid }}
+            minTickGap={24}
+          />
+          <YAxis
+            stroke={colors.axis}
+            fontSize={11}
+            tickLine={false}
+            axisLine={false}
+            allowDecimals={false}
+            width={36}
+          />
+          <Tooltip
+            content={<ChartTooltip colors={colors} />}
+            cursor={{ stroke: colors.axis, strokeDasharray: '3 3' }}
+          />
           <Legend
             wrapperStyle={{ fontSize: 12, color: colors.axis, paddingTop: 8 }}
             iconType="circle"
             iconSize={8}
           />
-          <Area type="monotone" dataKey="eventCount" name="Events" stroke={colors.primary} fill="url(#fill-events)" strokeWidth={2} dot={false} />
-          <Area type="monotone" dataKey="alertCount" name="Alerts" stroke={colors.critical} fill="url(#fill-alerts)" strokeWidth={2} dot={false} />
-          <Area type="monotone" dataKey="incidentCount" name="Incidents" stroke={colors.purple} fill="url(#fill-incidents)" strokeWidth={2} dot={false} />
+          <Area
+            type="monotone"
+            dataKey="eventCount"
+            name="Events"
+            stroke={colors.primary}
+            fill="url(#fill-events)"
+            strokeWidth={2}
+            dot={false}
+          />
+          <Area
+            type="monotone"
+            dataKey="alertCount"
+            name="Alerts"
+            stroke={colors.critical}
+            fill="url(#fill-alerts)"
+            strokeWidth={2}
+            dot={false}
+          />
+          <Area
+            type="monotone"
+            dataKey="incidentCount"
+            name="Incidents"
+            stroke={colors.purple}
+            fill="url(#fill-incidents)"
+            strokeWidth={2}
+            dot={false}
+          />
           <Area
             type="monotone"
             dataKey="failedLoginCount"

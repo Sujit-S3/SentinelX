@@ -4,7 +4,10 @@ vi.mock('../../src/repositories/auditLog.repository');
 
 import request from 'supertest';
 import { createApp } from '../../src/app';
-import type { AuditActorSummary, AuditLogWithActor } from '../../src/repositories/auditLog.repository';
+import type {
+  AuditActorSummary,
+  AuditLogWithActor,
+} from '../../src/repositories/auditLog.repository';
 import { auditLogRepository } from '../../src/repositories/auditLog.repository';
 import { AuditAction } from '../../src/services/audit.service';
 import { signAccessToken } from '../../src/services/token.service';
@@ -215,7 +218,9 @@ describe('GET /api/audit-logs — validation', () => {
 
 describe('GET /api/audit-logs — pagination', () => {
   it('21. defaults to page=1, limit=50 when omitted', async () => {
-    await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    await request(app)
+      .get('/api/audit-logs')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     const call = vi.mocked(auditLogRepository.list).mock.calls.at(-1)?.[0];
     expect(call?.skip).toBe(0);
     expect(call?.take).toBe(50);
@@ -247,14 +252,18 @@ describe('GET /api/audit-logs — ordering and empty results', () => {
     const newer = makeAuditLog({ id: 'log-new', createdAt: new Date('2026-01-02T00:00:00Z') });
     const older = makeAuditLog({ id: 'log-old', createdAt: new Date('2026-01-01T00:00:00Z') });
     vi.mocked(auditLogRepository.list).mockResolvedValue({ logs: [newer, older], total: 2 });
-    const res = await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/audit-logs')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.body.data[0].id).toBe('log-new');
     expect(res.body.data[1].id).toBe('log-old');
   });
 
   it('25. an empty result set is handled gracefully (200, empty array, total 0)', async () => {
     vi.mocked(auditLogRepository.list).mockResolvedValue({ logs: [], total: 0 });
-    const res = await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/audit-logs')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([]);
     expect(res.body.pagination).toEqual({ page: 1, limit: 50, total: 0, totalPages: 0 });
@@ -263,22 +272,28 @@ describe('GET /api/audit-logs — ordering and empty results', () => {
 
 describe('GET /api/audit-logs — response integrity', () => {
   it('26. returns the actor as exactly {id, email, name, role} — no extra User fields', async () => {
-    const res = await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/audit-logs')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.body.data[0].actor).toEqual(ADMIN_ACTOR);
   });
 
   it('27. never exposes passwordHash anywhere in the response', async () => {
-    const res = await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/audit-logs')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(JSON.stringify(res.body)).not.toContain('passwordHash');
   });
 
   it('28. never exposes refresh-token fields (tokenHash / replacedByTokenId) in the response', async () => {
-    const res = await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/audit-logs')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(JSON.stringify(res.body)).not.toContain('tokenHash');
     expect(JSON.stringify(res.body)).not.toContain('replacedByTokenId');
   });
 
-  it('29. never echoes the caller\'s Authorization header or bearer token in the response', async () => {
+  it("29. never echoes the caller's Authorization header or bearer token in the response", async () => {
     const token = tokenFor('ADMIN');
     const res = await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${token}`);
     expect(JSON.stringify(res.body)).not.toContain(token);
@@ -286,7 +301,9 @@ describe('GET /api/audit-logs — response integrity', () => {
 
   it('30. a repository error is mapped to a safe error envelope, never a raw stack trace', async () => {
     vi.mocked(auditLogRepository.list).mockRejectedValue(new Error('raw db failure detail'));
-    const res = await request(app).get('/api/audit-logs').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/audit-logs')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toContain('raw db failure detail');
   });

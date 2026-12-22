@@ -12,7 +12,10 @@ export function Pagination({
   if (total === 0) return null;
 
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-border px-4 py-3 text-sm text-text-secondary">
+    <nav
+      aria-label="Pagination"
+      className="flex items-center justify-between gap-4 border-t border-border px-4 py-3 text-sm text-text-secondary"
+    >
       <p>
         Page <span className="font-medium text-text">{page}</span> of{' '}
         <span className="font-medium text-text">{totalPages}</span>{' '}

@@ -18,7 +18,9 @@ export interface ListAuditLogsResult {
 }
 
 /** ADMIN only — the backend rejects ANALYST/VIEWER with 403. */
-export async function listAuditLogs(params: ListAuditLogsParams = {}): Promise<ListAuditLogsResult> {
+export async function listAuditLogs(
+  params: ListAuditLogsParams = {},
+): Promise<ListAuditLogsResult> {
   const { data } = await apiClient.get<ApiSuccess<AuditLog[]>>('/api/audit-logs', { params });
   return { logs: data.data, pagination: data.pagination! };
 }

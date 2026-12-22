@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { ZodSchema } from 'zod';
+import type { ZodType } from 'zod';
 
 /**
  * Validates { body, query, params } together against one schema and
@@ -8,7 +8,7 @@ import type { ZodSchema } from 'zod';
  * actually see. Zod errors flow to the existing errorHandler (Phase 2),
  * which already renders them as 400 VALIDATION_ERROR.
  */
-export function validate(schema: ZodSchema) {
+export function validate(schema: ZodType) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     try {
       const parsed = schema.parse({ body: req.body, query: req.query, params: req.params }) as {

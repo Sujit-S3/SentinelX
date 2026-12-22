@@ -1,5 +1,11 @@
 # SentinelX Deployment
 
+> **Re-verification note**: the live-verification claims below are from the
+> original Phase 11/remediation environment. Docker was not available in
+> the environment where this checkout was restored, so the compose files
+> and Dockerfiles were not re-verified there — build and smoke-test them
+> in your own environment before production use.
+
 This document covers three distinct things, clearly separated:
 
 1. **The Docker Compose local-development deployment** (`docker-compose.
@@ -97,6 +103,18 @@ production-safe, no-drift command and is what both this doc and CI use.
 `npx prisma migrate status` should report "Database schema is up to
 date." `npx prisma validate` checks the schema file itself, independent
 of any database connection. Both are safe to run repeatedly.
+
+### Seed (optional, demo only)
+
+```bash
+npm run db:seed   # admin@/analyst@/viewer@sentinelx.local + 12 sample LOGIN_FAILURE events
+```
+
+Idempotent; passwords overridable via `SEED_ADMIN_PASSWORD` /
+`SEED_ANALYST_PASSWORD` / `SEED_VIEWER_PASSWORD`. Refuses to run with
+`NODE_ENV=production` unless `SEED_ALLOW_PRODUCTION=true`. **Demo
+credentials must be changed or the accounts removed before any real
+deployment.**
 
 ### Backend
 

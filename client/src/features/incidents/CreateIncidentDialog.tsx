@@ -32,13 +32,19 @@ export function CreateIncidentDialog({
           toast.success('Incident created.');
           onCreated(incident);
         },
-        onError: (err) => setError(err instanceof ApiError ? err.message : 'Unable to create incident.'),
+        onError: (err) =>
+          setError(err instanceof ApiError ? err.message : 'Unable to create incident.'),
       },
     );
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="create-incident-title" className="fixed inset-0 z-50 flex items-center justify-center px-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-incident-title"
+      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+    >
       <motion.button
         aria-label="Close"
         className="absolute inset-0 bg-overlay"
@@ -58,18 +64,37 @@ export function CreateIncidentDialog({
           Create incident
         </h2>
         <p className="-mt-2 text-xs text-muted">
-          For opening an investigation not tied to a specific alert — to link an alert, promote it directly instead.
+          For opening an investigation not tied to a specific alert — to link an alert, promote it
+          directly instead.
         </p>
 
         {error && (
-          <p role="alert" className="rounded-md border border-high/25 bg-high-soft px-3 py-2 text-sm text-high">
+          <p
+            role="alert"
+            className="rounded-md border border-high/25 bg-high-soft px-3 py-2 text-sm text-high"
+          >
             {error}
           </p>
         )}
 
-        <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
-        <TextField label="Description" value={description} onChange={(e) => setDescription(e.target.value)} required />
-        <SelectField label="Severity" value={severity} onChange={(e) => setSeverity(e.target.value as AlertSeverity)}>
+        <TextField
+          label="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+          maxLength={200}
+        />
+        <TextField
+          label="Description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          required
+        />
+        <SelectField
+          label="Severity"
+          value={severity}
+          onChange={(e) => setSeverity(e.target.value as AlertSeverity)}
+        >
           {SEVERITIES.map((s) => (
             <option key={s} value={s}>
               {s}

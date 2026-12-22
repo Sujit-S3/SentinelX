@@ -291,8 +291,10 @@ export async function assignIncident(
   if (userId !== null) {
     const target = await userRepository.findById(userId);
     if (!target) throw new ValidationError('Assignee does not reference an existing user');
-    if (!target.isActive) throw new ValidationError('Cannot assign an incident to an inactive user');
-    if (target.role === 'VIEWER') throw new ValidationError('Cannot assign an incident to a VIEWER');
+    if (!target.isActive)
+      throw new ValidationError('Cannot assign an incident to an inactive user');
+    if (target.role === 'VIEWER')
+      throw new ValidationError('Cannot assign an incident to a VIEWER');
   }
 
   await incidentRepository.updateAssignee(incidentId, userId);

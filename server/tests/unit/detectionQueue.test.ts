@@ -16,7 +16,11 @@ vi.mock('../../src/jobs/connection', () => ({
   createBullMQConnection: vi.fn().mockReturnValue({}),
 }));
 
-import { closeDetectionQueue, DETECTION_QUEUE_NAME, enqueueDetectionJob } from '../../src/jobs/detectionQueue';
+import {
+  closeDetectionQueue,
+  DETECTION_QUEUE_NAME,
+  enqueueDetectionJob,
+} from '../../src/jobs/detectionQueue';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -24,7 +28,7 @@ beforeEach(() => {
 
 describe('DETECTION_QUEUE_NAME', () => {
   it(
-    'contains no colon — a live-infrastructure regression: BullMQ\'s real Queue/Worker constructors ' +
+    "contains no colon — a live-infrastructure regression: BullMQ's real Queue/Worker constructors " +
       'throw "Queue name cannot contain :" for a name like the previous "sentinelx:detection", which this ' +
       "file's own mocked bullmq never caught since it never runs BullMQ's actual validation (see docs/ " +
       'architecture.md and the Phase 11 live-integration report)',
@@ -38,13 +42,17 @@ describe('enqueueDetectionJob', () => {
   it('adds a job with a deterministic id derived from the event id', async () => {
     addMock.mockResolvedValue(undefined);
     await enqueueDetectionJob('evt-123');
-    expect(addMock).toHaveBeenCalledWith('detect', { eventId: 'evt-123' }, { jobId: 'detect-evt-123' });
+    expect(addMock).toHaveBeenCalledWith(
+      'detect',
+      { eventId: 'evt-123' },
+      { jobId: 'detect-evt-123' },
+    );
   });
 
   it(
     "never uses a colon in the job id — a live-infrastructure regression: BullMQ's real Queue " +
       'rejects a custom id with "Custom Id cannot contain :" for an id like the previous ' +
-      '`detect:${eventId}`, which this file\'s mocked bullmq never caught',
+      "`detect:${eventId}`, which this file's mocked bullmq never caught",
     async () => {
       addMock.mockResolvedValue(undefined);
       await enqueueDetectionJob('evt-colon-check');

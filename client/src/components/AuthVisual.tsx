@@ -17,7 +17,12 @@ export function AuthVisual() {
         }}
       />
 
-      <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+      <svg
+        viewBox="0 0 800 1000"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 h-full w-full"
+        aria-hidden
+      >
         <defs>
           <linearGradient id="contour-a" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="var(--color-primary)" />
@@ -35,9 +40,32 @@ export function AuthVisual() {
           />
         ))}
         {[
-          [120, 180], [340, 120], [520, 260], [680, 160], [220, 420], [460, 480], [720, 440], [160, 640], [560, 700], [380, 820], [700, 780],
+          [120, 180],
+          [340, 120],
+          [520, 260],
+          [680, 160],
+          [220, 420],
+          [460, 480],
+          [720, 440],
+          [160, 640],
+          [560, 700],
+          [380, 820],
+          [700, 780],
         ].map(([cx, cy], i) => (
-          <circle key={i} cx={cx} cy={cy} r={i % 4 === 0 ? 3 : 2} fill={i % 3 === 0 ? 'var(--color-primary)' : i % 3 === 1 ? 'var(--color-accent)' : 'var(--color-purple)'} opacity={0.5} />
+          <circle
+            key={i}
+            cx={cx}
+            cy={cy}
+            r={i % 4 === 0 ? 3 : 2}
+            fill={
+              i % 3 === 0
+                ? 'var(--color-primary)'
+                : i % 3 === 1
+                  ? 'var(--color-accent)'
+                  : 'var(--color-purple)'
+            }
+            opacity={0.5}
+          />
         ))}
         <g stroke="var(--color-border-strong)" strokeWidth={0.75} opacity={0.4}>
           <line x1="120" y1="180" x2="340" y2="120" />
@@ -53,8 +81,19 @@ export function AuthVisual() {
 
       <div className="relative flex h-full flex-col justify-end p-12 xl:p-16">
         <span className="mb-6 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-on-primary shadow-lg">
-          <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
-            <path d="M12 3 4.5 6v6c0 4.4 3.15 8.05 7.5 9 4.35-.95 7.5-4.6 7.5-9V6L12 3Z" strokeLinejoin="round" />
+          <svg
+            viewBox="0 0 24 24"
+            width={22}
+            height={22}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            aria-hidden
+          >
+            <path
+              d="M12 3 4.5 6v6c0 4.4 3.15 8.05 7.5 9 4.35-.95 7.5-4.6 7.5-9V6L12 3Z"
+              strokeLinejoin="round"
+            />
             <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
@@ -62,8 +101,9 @@ export function AuthVisual() {
           Real-time visibility into every security signal.
         </h2>
         <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-secondary">
-          SentinelX correlates authentication events, suspicious activity, and analyst investigations in one operational
-          view — built for teams who triage incidents, not spreadsheets.
+          SentinelX correlates authentication events, suspicious activity, and analyst
+          investigations in one operational view — built for teams who triage incidents, not
+          spreadsheets.
         </p>
       </div>
     </div>

@@ -20,7 +20,11 @@ const registerLimiter = createRateLimiter({
 // Stacking an IP-keyed and an email-keyed limiter is deliberate: varying
 // only one identifier (rotating IPs against one target email, or trying
 // many emails from one IP) still hits the other limiter.
-const loginIpLimiter = createRateLimiter({ windowSeconds, max: loginMaxPerIp, keyPrefix: 'rl:login:ip' });
+const loginIpLimiter = createRateLimiter({
+  windowSeconds,
+  max: loginMaxPerIp,
+  keyPrefix: 'rl:login:ip',
+});
 const loginEmailLimiter = createRateLimiter({
   windowSeconds,
   max: loginMaxPerEmail,

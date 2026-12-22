@@ -1,5 +1,11 @@
 import { apiClient } from '../client';
-import type { AlertSeverity, ApiSuccess, EventType, Pagination, SecurityEvent } from '../../../types/api';
+import type {
+  AlertSeverity,
+  ApiSuccess,
+  EventType,
+  Pagination,
+  SecurityEvent,
+} from '../../../types/api';
 
 export interface ListEventsParams {
   type?: EventType;

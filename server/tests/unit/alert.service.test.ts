@@ -26,7 +26,12 @@ import {
   assignAlert,
 } from '../../src/services/alert.service';
 import type { AuthenticatedUser, RequestContext } from '../../src/types/auth';
-import { ConflictError, InvalidStateTransitionError, NotFoundError, ValidationError } from '../../src/utils/errors';
+import {
+  ConflictError,
+  InvalidStateTransitionError,
+  NotFoundError,
+  ValidationError,
+} from '../../src/utils/errors';
 
 function makeFinding(overrides: Partial<DetectionFinding> = {}): DetectionFinding {
   return {
@@ -81,7 +86,12 @@ function makeAlertWithRelations(overrides: Partial<AlertWithRelations> = {}): Al
         },
       },
     ],
-    incidents: [{ incidentId: 'incident-1', incident: { id: 'incident-1', title: 'Incident title', status: 'OPEN' } }],
+    incidents: [
+      {
+        incidentId: 'incident-1',
+        incident: { id: 'incident-1', title: 'Incident title', status: 'OPEN' },
+      },
+    ],
     ...overrides,
   } as AlertWithRelations;
 }
@@ -402,17 +412,17 @@ describe('changeAlertStatus', () => {
 
   it('throws NotFoundError for a missing alert', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(null);
-    await expect(changeAlertStatus('missing', 'ACKNOWLEDGED', actor, context)).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(
+      changeAlertStatus('missing', 'ACKNOWLEDGED', actor, context),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it('throws ConflictError when the conditional update matches zero rows — a concurrent change is never silently overwritten', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert({ status: 'OPEN' }));
     vi.mocked(alertRepository.updateStatusConditional).mockResolvedValue(0);
-    await expect(changeAlertStatus('alert-1', 'ACKNOWLEDGED', actor, context)).rejects.toBeInstanceOf(
-      ConflictError,
-    );
+    await expect(
+      changeAlertStatus('alert-1', 'ACKNOWLEDGED', actor, context),
+    ).rejects.toBeInstanceOf(ConflictError);
     expect(recordAuditLog).not.toHaveBeenCalled();
   });
 
@@ -436,8 +446,12 @@ describe('changeAlertStatus', () => {
 describe('assignAlert', () => {
   it('assigns to an active ANALYST', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert());
-    vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST', isActive: true }));
-    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(makeAlert({ assignedToId: 'user-1' }));
+    vi.mocked(userRepository.findById).mockResolvedValue(
+      makeUser({ role: 'ANALYST', isActive: true }),
+    );
+    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(
+      makeAlert({ assignedToId: 'user-1' }),
+    );
 
     await assignAlert('alert-1', 'user-1', actor, context);
     expect(alertRepository.updateAssignee).toHaveBeenCalledWith('alert-1', 'user-1');
@@ -448,8 +462,12 @@ describe('assignAlert', () => {
 
   it('assigns to an active ADMIN', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert());
-    vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ADMIN', isActive: true }));
-    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(makeAlert({ assignedToId: 'user-1' }));
+    vi.mocked(userRepository.findById).mockResolvedValue(
+      makeUser({ role: 'ADMIN', isActive: true }),
+    );
+    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(
+      makeAlert({ assignedToId: 'user-1' }),
+    );
 
     await expect(assignAlert('alert-1', 'user-1', actor, context)).resolves.toBeDefined();
     expect(alertRepository.updateAssignee).toHaveBeenCalledWith('alert-1', 'user-1');
@@ -457,8 +475,12 @@ describe('assignAlert', () => {
 
   it('rejects assignment to a VIEWER', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert());
-    vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'VIEWER', isActive: true }));
-    await expect(assignAlert('alert-1', 'user-1', actor, context)).rejects.toBeInstanceOf(ValidationError);
+    vi.mocked(userRepository.findById).mockResolvedValue(
+      makeUser({ role: 'VIEWER', isActive: true }),
+    );
+    await expect(assignAlert('alert-1', 'user-1', actor, context)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
     expect(alertRepository.updateAssignee).not.toHaveBeenCalled();
   });
 
@@ -473,8 +495,12 @@ describe('assignAlert', () => {
 
   it('rejects assignment to an inactive user', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert());
-    vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST', isActive: false }));
-    await expect(assignAlert('alert-1', 'user-1', actor, context)).rejects.toBeInstanceOf(ValidationError);
+    vi.mocked(userRepository.findById).mockResolvedValue(
+      makeUser({ role: 'ANALYST', isActive: false }),
+    );
+    await expect(assignAlert('alert-1', 'user-1', actor, context)).rejects.toBeInstanceOf(
+      ValidationError,
+    );
     expect(alertRepository.updateAssignee).not.toHaveBeenCalled();
   });
 
@@ -496,7 +522,9 @@ describe('assignAlert', () => {
 
   it('throws NotFoundError for a missing alert', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(null);
-    await expect(assignAlert('missing', 'user-1', actor, context)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(assignAlert('missing', 'user-1', actor, context)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 });
 
@@ -514,7 +542,11 @@ describe('promoteAlertToIncident', () => {
       expect.objectContaining({ createdById: actor.id, title: 'Test alert' }),
       'alert-1',
     );
-    expect(alertRepository.updateStatusConditional).toHaveBeenCalledWith('alert-1', 'OPEN', 'ACKNOWLEDGED');
+    expect(alertRepository.updateStatusConditional).toHaveBeenCalledWith(
+      'alert-1',
+      'OPEN',
+      'ACKNOWLEDGED',
+    );
   });
 
   it('does not touch alert status when the alert is already ACKNOWLEDGED', async () => {
@@ -574,7 +606,9 @@ describe('promoteAlertToIncident', () => {
 
   it('rethrows a P2002 if no winning incident can be found (defensive)', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert({ status: 'OPEN' }));
-    vi.mocked(incidentRepository.findByAlertId).mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+    vi.mocked(incidentRepository.findByAlertId)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null);
     const err = p2002();
     vi.mocked(incidentRepository.createWithAlert).mockRejectedValue(err);
 
@@ -629,6 +663,8 @@ describe('promoteAlertToIncident', () => {
 
   it('throws NotFoundError for a missing alert', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(null);
-    await expect(promoteAlertToIncident('missing', actor, context)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(promoteAlertToIncident('missing', actor, context)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 });

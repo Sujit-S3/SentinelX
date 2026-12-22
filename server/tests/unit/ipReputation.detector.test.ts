@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/repositories/reputationCache.repository');
 
 import { IpReputationDetector } from '../../src/detection/detectors/ipReputation.detector';
-import type { IIpReputationProvider, NormalizedReputationResult } from '../../src/integrations/types';
+import type {
+  IIpReputationProvider,
+  NormalizedReputationResult,
+} from '../../src/integrations/types';
 import { reputationCacheRepository } from '../../src/repositories/reputationCache.repository';
 import type { SafeSecurityEvent } from '../../src/services/securityEvent.service';
 
@@ -34,7 +37,9 @@ function fakeProvider(result: NormalizedReputationResult | Error): IIpReputation
   };
 }
 
-function makeResult(overrides: Partial<NormalizedReputationResult> = {}): NormalizedReputationResult {
+function makeResult(
+  overrides: Partial<NormalizedReputationResult> = {},
+): NormalizedReputationResult {
   return {
     subject: '198.51.100.66',
     malicious: true,

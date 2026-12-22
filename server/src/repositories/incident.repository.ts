@@ -1,4 +1,10 @@
-import type { AlertSeverity, Incident, IncidentAlert, IncidentStatus, Prisma } from '@prisma/client';
+import type {
+  AlertSeverity,
+  Incident,
+  IncidentAlert,
+  IncidentStatus,
+  Prisma,
+} from '@prisma/client';
 import { prisma } from './prismaClient';
 
 const ASSIGNEE_SELECT = {

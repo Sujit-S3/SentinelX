@@ -93,9 +93,7 @@ export const alertRepository = {
    *  buildAlertWhere; no client-controlled sort field exists at any layer
    *  above this). Includes a minimal assignee summary so the list view
    *  never needs a second per-row lookup. */
-  async list(
-    options: ListAlertsOptions,
-  ): Promise<{ alerts: AlertWithAssignee[]; total: number }> {
+  async list(options: ListAlertsOptions): Promise<{ alerts: AlertWithAssignee[]; total: number }> {
     const where = buildAlertWhere(options.filters);
     const [alerts, total] = await Promise.all([
       prisma.alert.findMany({

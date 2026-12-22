@@ -1,0 +1,47 @@
+# Git, docs & local tooling
+.git
+.github
+.github-ci
+.claude
+docs
+*.md
+
+# Dependencies & caches
+node_modules
+**/node_modules
+.npm
+.cache
+.turbo
+
+# Environment & secrets (never bake into image layers or build context)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.secret
+secrets
+
+# Build & test outputs
+dist
+build
+**/dist
+**/build
+coverage
+**/coverage
+*.tsbuildinfo
+*.log
+npm-debug.log*
+
+# Local databases & OS/IDE artifacts
+*.sqlite
+*.sqlite3
+*.db
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+desktop.ini

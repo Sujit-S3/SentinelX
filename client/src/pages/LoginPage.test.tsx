@@ -40,11 +40,16 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => expect(screen.getByText('Dashboard content')).toBeInTheDocument());
-    expect(mockLogin).toHaveBeenCalledWith({ email: 'analyst@example.com', password: 'correct-horse-battery' });
+    expect(mockLogin).toHaveBeenCalledWith({
+      email: 'analyst@example.com',
+      password: 'correct-horse-battery',
+    });
   });
 
   it('on failure, shows the backend-provided generic message and stays on the login page', async () => {
-    mockLogin.mockRejectedValue(new ApiError('Invalid email or password', { status: 401, code: 'AUTHENTICATION_ERROR' }));
+    mockLogin.mockRejectedValue(
+      new ApiError('Invalid email or password', { status: 401, code: 'AUTHENTICATION_ERROR' }),
+    );
     const user = userEvent.setup();
     renderLoginPage();
 

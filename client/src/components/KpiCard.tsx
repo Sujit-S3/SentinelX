@@ -28,13 +28,24 @@ export interface KpiTrend {
 }
 
 function TrendBadge({ trend }: { trend: KpiTrend }) {
-  const Icon = trend.direction === 'up' ? TrendUpIcon : trend.direction === 'down' ? TrendDownIcon : TrendFlatIcon;
+  const Icon =
+    trend.direction === 'up'
+      ? TrendUpIcon
+      : trend.direction === 'down'
+        ? TrendDownIcon
+        : TrendFlatIcon;
   const isNeutral = trend.goodDirection === null || trend.direction === 'flat';
   const isGood = trend.direction === trend.goodDirection;
-  const colorClass = isNeutral ? 'text-muted bg-border/40' : isGood ? 'text-low bg-low-soft' : 'text-critical bg-critical-soft';
+  const colorClass = isNeutral
+    ? 'text-muted bg-border/40'
+    : isGood
+      ? 'text-low bg-low-soft'
+      : 'text-critical bg-critical-soft';
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${colorClass}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${colorClass}`}
+    >
       <Icon className="h-3 w-3" />
       {trend.percent.toFixed(0)}%
     </span>
@@ -57,18 +68,33 @@ interface KpiCardProps {
  *  a neutral tone and only take on critical/warning coloring when the
  *  caller has already judged the underlying count worth flagging (e.g.
  *  criticalAlerts > 0), so an all-zero dashboard reads as calm, not alarming. */
-export function KpiCard({ label, value, icon: Icon, tone = 'neutral', trend, sparklineData, sparklineColor, contextLabel }: KpiCardProps) {
+export function KpiCard({
+  label,
+  value,
+  icon: Icon,
+  tone = 'neutral',
+  trend,
+  sparklineData,
+  sparklineColor,
+  contextLabel,
+}: KpiCardProps) {
   return (
     <Card className="flex flex-col gap-3 p-5 transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between">
-        <span className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${TONE_TILE_CLASSES[tone]}`}>
+        <span
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${TONE_TILE_CLASSES[tone]}`}
+        >
           <Icon className="h-[18px] w-[18px]" />
         </span>
         {trend && <TrendBadge trend={trend} />}
       </div>
 
       <div>
-        <p className={`font-display text-[28px] font-semibold leading-none tabular-nums ${TONE_VALUE_CLASSES[tone]}`}>{value}</p>
+        <p
+          className={`font-display text-[28px] font-semibold leading-none tabular-nums ${TONE_VALUE_CLASSES[tone]}`}
+        >
+          {value}
+        </p>
         <p className="mt-1.5 text-sm text-text-secondary">{label}</p>
       </div>
 

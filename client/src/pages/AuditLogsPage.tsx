@@ -26,7 +26,11 @@ const columns: DataTableColumn<AuditLog>[] = [
         <span className="text-muted">System / deleted user</span>
       ),
   },
-  { key: 'action', header: 'Action', render: (row) => <span className="font-mono text-xs">{row.action}</span> },
+  {
+    key: 'action',
+    header: 'Action',
+    render: (row) => <span className="font-mono text-xs">{row.action}</span>,
+  },
   {
     key: 'resource',
     header: 'Resource',
@@ -37,7 +41,11 @@ const columns: DataTableColumn<AuditLog>[] = [
       </span>
     ),
   },
-  { key: 'createdAt', header: 'Time', render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span> },
+  {
+    key: 'createdAt',
+    header: 'Time',
+    render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span>,
+  },
 ];
 
 export function AuditLogsPage() {
@@ -70,7 +78,10 @@ export function AuditLogsPage() {
 
   return (
     <div>
-      <PageHeader title="Audit Logs" description="Append-only record of every security-sensitive action. ADMIN only." />
+      <PageHeader
+        title="Audit Logs"
+        description="Append-only record of every security-sensitive action. ADMIN only."
+      />
 
       <Card className="mb-4 flex flex-wrap items-end gap-3 p-4">
         <TextField
@@ -139,7 +150,11 @@ export function AuditLogsPage() {
           onRetry={() => void query.refetch()}
           skeleton={<TableSkeleton columns={4} />}
           isEmpty={(d) => d.logs.length === 0}
-          emptyMessage={hasFilters ? 'Nothing matched the selected filters.' : 'No audit log entries recorded yet.'}
+          emptyMessage={
+            hasFilters
+              ? 'Nothing matched the selected filters.'
+              : 'No audit log entries recorded yet.'
+          }
         >
           {(result) => (
             <>

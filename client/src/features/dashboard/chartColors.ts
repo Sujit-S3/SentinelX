@@ -55,7 +55,12 @@ export function useChartColors(): ChartPalette {
 export function useSeverityColors(): Record<AlertSeverity, string> {
   const palette = useChartColors();
   return useMemo(
-    () => ({ LOW: palette.low, MEDIUM: palette.medium, HIGH: palette.high, CRITICAL: palette.critical }),
+    () => ({
+      LOW: palette.low,
+      MEDIUM: palette.medium,
+      HIGH: palette.high,
+      CRITICAL: palette.critical,
+    }),
     [palette],
   );
 }

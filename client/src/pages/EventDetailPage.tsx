@@ -32,7 +32,10 @@ export function EventDetailPage() {
 
   return (
     <div>
-      <PageHeader title="Event detail" description="Full detection context for a single security event." />
+      <PageHeader
+        title="Event detail"
+        description="Full detection context for a single security event."
+      />
       <QueryState
         isLoading={query.isLoading}
         isError={query.isError}
@@ -55,7 +58,9 @@ export function EventDetailPage() {
                 <Field label="Source IP">
                   <span className="font-mono text-xs">{event.sourceIp}</span>
                 </Field>
-                <Field label="Location">{[event.geoCity, event.geoCountry].filter(Boolean).join(', ') || 'Unknown'}</Field>
+                <Field label="Location">
+                  {[event.geoCity, event.geoCountry].filter(Boolean).join(', ') || 'Unknown'}
+                </Field>
                 <Field label="User agent">
                   <span className="break-all">{event.userAgent ?? '—'}</span>
                 </Field>
@@ -64,7 +69,9 @@ export function EventDetailPage() {
 
             <Section title="User context">
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="Associated user ID">{event.userId ?? 'No authenticated user associated'}</Field>
+                <Field label="Associated user ID">
+                  {event.userId ?? 'No authenticated user associated'}
+                </Field>
                 <Field label="Source-reported severity">
                   {event.sourceReportedSeverity ? (
                     <span className="flex items-center gap-2">

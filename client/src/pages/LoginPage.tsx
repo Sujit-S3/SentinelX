@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { z } from 'zod';
 import { Button } from '../components/Button';
 import { TextField } from '../components/form';
 import { ApiError } from '../lib/api/errors';
@@ -23,7 +24,7 @@ export function LoginPage() {
 
     const result = loginSchema.safeParse({ email, password });
     if (!result.success) {
-      const flat = result.error.flatten().fieldErrors;
+      const flat = z.flattenError(result.error).fieldErrors;
       setFieldErrors({ email: flat.email?.[0], password: flat.password?.[0] });
       return;
     }
@@ -52,7 +53,10 @@ export function LoginPage() {
       </div>
 
       {formError && (
-        <p role="alert" className="rounded-md border border-high/25 bg-high-soft px-3 py-2 text-sm text-high">
+        <p
+          role="alert"
+          className="rounded-md border border-high/25 bg-high-soft px-3 py-2 text-sm text-high"
+        >
           {formError}
         </p>
       )}

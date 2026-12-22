@@ -45,7 +45,9 @@ const NATURAL_BASELINE_HOURS = [
 const NATURAL_BASELINE_COUNTS = [4, 5, 6, 4, 5, 6, 5];
 
 function naturalBaselineTimestamps(): Date[] {
-  return NATURAL_BASELINE_HOURS.flatMap((iso, i) => repeatTimestamps(iso, NATURAL_BASELINE_COUNTS[i] ?? 0));
+  return NATURAL_BASELINE_HOURS.flatMap((iso, i) =>
+    repeatTimestamps(iso, NATURAL_BASELINE_COUNTS[i] ?? 0),
+  );
 }
 
 beforeEach(() => {
@@ -113,7 +115,9 @@ describe('AnomalyDetector', () => {
 
   it('uses the user dimension when the event has a userId', async () => {
     vi.mocked(securityEventRepository.findCreatedAtsSince).mockResolvedValue([]);
-    await anomalyDetector.evaluate({ event: makeEvent({ userId: 'user-1', sourceIp: '203.0.113.7' }) });
+    await anomalyDetector.evaluate({
+      event: makeEvent({ userId: 'user-1', sourceIp: '203.0.113.7' }),
+    });
     expect(securityEventRepository.findCreatedAtsSince).toHaveBeenCalledWith(
       'LOGIN_SUCCESS',
       { userId: 'user-1' },

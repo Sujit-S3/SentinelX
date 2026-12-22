@@ -13,7 +13,15 @@ vi.mock('../lib/theme/useTheme', () => ({ useTheme: () => mockUseTheme() }));
 
 function renderShellAsRole(role: Role) {
   mockUseAuth.mockReturnValue({
-    user: { id: 'u1', name: 'Test User', role, email: 'test@example.com', isActive: true, createdAt: '', lastLoginAt: null },
+    user: {
+      id: 'u1',
+      name: 'Test User',
+      role,
+      email: 'test@example.com',
+      isActive: true,
+      createdAt: '',
+      lastLoginAt: null,
+    },
     logout: vi.fn(),
   });
   return render(
@@ -94,7 +102,9 @@ describe('AppShell navigation — role-aware visibility', () => {
 
     await user.click(within(drawer).getByRole('link', { name: 'Alerts' }));
     expect(await screen.findByText('Alerts content')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Navigation' })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Navigation' })).not.toBeInTheDocument(),
+    );
   });
 
   it('opens the command palette from the search trigger', async () => {

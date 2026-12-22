@@ -2,7 +2,8 @@ import type { DetectionDispatch } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../src/repositories/detectionDispatch.repository', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/repositories/detectionDispatch.repository')>();
+  const actual =
+    await importOriginal<typeof import('../../src/repositories/detectionDispatch.repository')>();
   return {
     ...actual,
     detectionDispatchRepository: {
@@ -73,7 +74,11 @@ describe('dispatchImmediately (fast path)', () => {
 
     const call = vi.mocked(detectionDispatchRepository.reschedule).mock.calls[0];
     expect(call?.[0]).toBe('dispatch-1');
-    expect(call?.[1]).toMatchObject({ status: 'PENDING', attempts: 1, lastError: 'redis unreachable' });
+    expect(call?.[1]).toMatchObject({
+      status: 'PENDING',
+      attempts: 1,
+      lastError: 'redis unreachable',
+    });
   });
 
   it('never throws even if claimPending itself throws — the fast path is purely an optimization', async () => {
@@ -132,7 +137,7 @@ describe('recordDispatchFailure — retry/backoff and max-attempts', () => {
 
   it(
     'never forwards its internal "permanent" flag to the repository — a live-infrastructure ' +
-      'regression: `permanent` isn\'t a real DetectionDispatch column, so passing the whole ' +
+      "regression: `permanent` isn't a real DetectionDispatch column, so passing the whole " +
       'computeFailureOutcome() object straight through threw a live PrismaClientValidationError ' +
       '("Unknown argument `permanent`") that this mocked repository never caught',
     async () => {
@@ -146,7 +151,10 @@ describe('recordDispatchFailure — retry/backoff and max-attempts', () => {
 
 describe('recoverPendingDispatches — the recovery/dispatcher sweep', () => {
   it('finds and attempts every due PENDING dispatch — test: dispatcher finds pending dispatch', async () => {
-    const due = [makeDispatch({ id: 'd1', eventId: 'evt-1' }), makeDispatch({ id: 'd2', eventId: 'evt-2' })];
+    const due = [
+      makeDispatch({ id: 'd1', eventId: 'evt-1' }),
+      makeDispatch({ id: 'd2', eventId: 'evt-2' }),
+    ];
     vi.mocked(detectionDispatchRepository.findStaleProcessing).mockResolvedValue([]);
     vi.mocked(detectionDispatchRepository.findDueForDispatch).mockResolvedValue(due);
     vi.mocked(detectionDispatchRepository.claimPending).mockResolvedValue(true);
@@ -160,7 +168,12 @@ describe('recoverPendingDispatches — the recovery/dispatcher sweep', () => {
   });
 
   it('reclaims stale PROCESSING rows (incrementing attempts) before sweeping PENDING rows', async () => {
-    const stale = makeDispatch({ id: 'd-stale', eventId: 'evt-stale', status: 'PROCESSING', attempts: 1 });
+    const stale = makeDispatch({
+      id: 'd-stale',
+      eventId: 'evt-stale',
+      status: 'PROCESSING',
+      attempts: 1,
+    });
     vi.mocked(detectionDispatchRepository.findStaleProcessing).mockResolvedValue([stale]);
     vi.mocked(detectionDispatchRepository.findDueForDispatch).mockResolvedValue([]);
     vi.mocked(detectionDispatchRepository.rescheduleIfStillProcessing).mockResolvedValue(true);
@@ -173,26 +186,38 @@ describe('recoverPendingDispatches — the recovery/dispatcher sweep', () => {
   });
 
   it('a stale row that has already exhausted its attempts is reclaimed to FAILED, not PENDING', async () => {
-    const stale = makeDispatch({ id: 'd-stale', eventId: 'evt-stale', status: 'PROCESSING', attempts: 4 });
+    const stale = makeDispatch({
+      id: 'd-stale',
+      eventId: 'evt-stale',
+      status: 'PROCESSING',
+      attempts: 4,
+    });
     vi.mocked(detectionDispatchRepository.findStaleProcessing).mockResolvedValue([stale]);
     vi.mocked(detectionDispatchRepository.findDueForDispatch).mockResolvedValue([]);
     vi.mocked(detectionDispatchRepository.rescheduleIfStillProcessing).mockResolvedValue(true);
 
     await recoverPendingDispatches();
 
-    const patch = vi.mocked(detectionDispatchRepository.rescheduleIfStillProcessing).mock.calls[0]?.[1];
+    const patch = vi.mocked(detectionDispatchRepository.rescheduleIfStillProcessing).mock
+      .calls[0]?.[1];
     expect(patch?.status).toBe('FAILED');
   });
 
   it('the stale-reclaim path also never forwards the internal "permanent" flag to the repository', async () => {
-    const stale = makeDispatch({ id: 'd-stale', eventId: 'evt-stale', status: 'PROCESSING', attempts: 4 });
+    const stale = makeDispatch({
+      id: 'd-stale',
+      eventId: 'evt-stale',
+      status: 'PROCESSING',
+      attempts: 4,
+    });
     vi.mocked(detectionDispatchRepository.findStaleProcessing).mockResolvedValue([stale]);
     vi.mocked(detectionDispatchRepository.findDueForDispatch).mockResolvedValue([]);
     vi.mocked(detectionDispatchRepository.rescheduleIfStillProcessing).mockResolvedValue(true);
 
     await recoverPendingDispatches();
 
-    const patch = vi.mocked(detectionDispatchRepository.rescheduleIfStillProcessing).mock.calls[0]?.[1];
+    const patch = vi.mocked(detectionDispatchRepository.rescheduleIfStillProcessing).mock
+      .calls[0]?.[1];
     expect(patch).not.toHaveProperty('permanent');
   });
 

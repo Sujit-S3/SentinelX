@@ -1,5 +1,12 @@
 import { KpiCard, type KpiTone, type KpiTrend } from '../../components/KpiCard';
-import { ActivityIcon, AlertIcon, BellIcon, LockIcon, MapPinIcon, ShieldIcon } from '../../components/icons';
+import {
+  ActivityIcon,
+  AlertIcon,
+  BellIcon,
+  LockIcon,
+  MapPinIcon,
+  ShieldIcon,
+} from '../../components/icons';
 import { useChartColors } from './chartColors';
 import { computeTrend } from './trend';
 import type { DashboardSummary, DashboardTrends } from '../../types/api';
@@ -22,7 +29,13 @@ function toKpiTrend(series: number[], goodDirection: 'up' | 'down' | null): KpiT
  * for them would mean fabricating data, so they show a plain context
  * label instead (see docs' Phase 10 "no fabricated data" requirement).
  */
-export function SummaryCards({ summary, trends }: { summary: DashboardSummary; trends: DashboardTrends | undefined }) {
+export function SummaryCards({
+  summary,
+  trends,
+}: {
+  summary: DashboardSummary;
+  trends: DashboardTrends | undefined;
+}) {
   const palette = useChartColors();
 
   const eventSeries = trends?.points.map((p) => p.eventCount) ?? [];

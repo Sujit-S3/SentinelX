@@ -66,29 +66,44 @@ describe('resolveDateRange', () => {
 
 describe('resolveInterval', () => {
   it('uses the explicit interval when given, regardless of range width', () => {
-    const wideRange = { start: new Date('2026-01-01T00:00:00Z'), end: new Date('2026-02-01T00:00:00Z') };
+    const wideRange = {
+      start: new Date('2026-01-01T00:00:00Z'),
+      end: new Date('2026-02-01T00:00:00Z'),
+    };
     expect(resolveInterval('hour', wideRange)).toBe('hour');
   });
 
   it('auto-selects hourly for a range of 48 hours or less', () => {
-    const range = { start: new Date('2026-01-01T00:00:00Z'), end: new Date('2026-01-02T00:00:00Z') };
+    const range = {
+      start: new Date('2026-01-01T00:00:00Z'),
+      end: new Date('2026-01-02T00:00:00Z'),
+    };
     expect(resolveInterval(undefined, range)).toBe('hour');
   });
 
   it('auto-selects daily for a range wider than 48 hours', () => {
-    const range = { start: new Date('2026-01-01T00:00:00Z'), end: new Date('2026-01-10T00:00:00Z') };
+    const range = {
+      start: new Date('2026-01-01T00:00:00Z'),
+      end: new Date('2026-01-10T00:00:00Z'),
+    };
     expect(resolveInterval(undefined, range)).toBe('day');
   });
 });
 
 describe('computeBucketCount / generateBucketBoundaries (UTC alignment)', () => {
   it('computes 24 hourly buckets for a 24h range', () => {
-    const range = { start: new Date('2026-01-01T00:00:00Z'), end: new Date('2026-01-02T00:00:00Z') };
+    const range = {
+      start: new Date('2026-01-01T00:00:00Z'),
+      end: new Date('2026-01-02T00:00:00Z'),
+    };
     expect(computeBucketCount(range, 'hour')).toBe(24);
   });
 
   it('generates hour boundaries aligned exactly to UTC hour marks', () => {
-    const range = { start: new Date('2026-01-01T14:37:00Z'), end: new Date('2026-01-01T16:10:00Z') };
+    const range = {
+      start: new Date('2026-01-01T14:37:00Z'),
+      end: new Date('2026-01-01T16:10:00Z'),
+    };
     const boundaries = generateBucketBoundaries(range, 'hour');
     expect(boundaries.map((d) => d.toISOString())).toEqual([
       '2026-01-01T14:00:00.000Z',
@@ -98,7 +113,10 @@ describe('computeBucketCount / generateBucketBoundaries (UTC alignment)', () => 
   });
 
   it('generates day boundaries aligned exactly to UTC midnight', () => {
-    const range = { start: new Date('2026-01-01T14:37:00Z'), end: new Date('2026-01-03T02:00:00Z') };
+    const range = {
+      start: new Date('2026-01-01T14:37:00Z'),
+      end: new Date('2026-01-03T02:00:00Z'),
+    };
     const boundaries = generateBucketBoundaries(range, 'day');
     expect(boundaries.map((d) => d.toISOString())).toEqual([
       '2026-01-01T00:00:00.000Z',
@@ -109,7 +127,10 @@ describe('computeBucketCount / generateBucketBoundaries (UTC alignment)', () => 
 });
 
 describe('getSummary', () => {
-  const RANGE_INPUT = { startDate: new Date('2026-01-01T00:00:00Z'), endDate: new Date('2026-01-02T00:00:00Z') };
+  const RANGE_INPUT = {
+    startDate: new Date('2026-01-01T00:00:00Z'),
+    endDate: new Date('2026-01-02T00:00:00Z'),
+  };
 
   function mockAllZero() {
     vi.mocked(dashboardRepository.countEventsInRange).mockResolvedValue(0);
@@ -140,19 +161,27 @@ describe('getSummary', () => {
   it('critical alerts: counted via countAlertsInRange with severity CRITICAL', async () => {
     mockAllZero();
     await getSummary(RANGE_INPUT);
-    expect(dashboardRepository.countAlertsInRange).toHaveBeenCalledWith(expect.anything(), { severity: 'CRITICAL' });
+    expect(dashboardRepository.countAlertsInRange).toHaveBeenCalledWith(expect.anything(), {
+      severity: 'CRITICAL',
+    });
   });
 
   it('resolved alerts: counted via countAlertsInRange with status RESOLVED', async () => {
     mockAllZero();
     await getSummary(RANGE_INPUT);
-    expect(dashboardRepository.countAlertsInRange).toHaveBeenCalledWith(expect.anything(), { status: 'RESOLVED' });
+    expect(dashboardRepository.countAlertsInRange).toHaveBeenCalledWith(expect.anything(), {
+      status: 'RESOLVED',
+    });
   });
 
   it('active incidents: counted via the current-state snapshot, exact active-status set, no range', async () => {
     mockAllZero();
     await getSummary(RANGE_INPUT);
-    expect(dashboardRepository.countActiveIncidents).toHaveBeenCalledWith(['OPEN', 'INVESTIGATING', 'CONTAINED']);
+    expect(dashboardRepository.countActiveIncidents).toHaveBeenCalledWith([
+      'OPEN',
+      'INVESTIGATING',
+      'CONTAINED',
+    ]);
   });
 
   it('open alerts: counted via the current-state snapshot with no range argument at all', async () => {
@@ -195,12 +224,18 @@ describe('getSummary', () => {
   it('echoes the resolved range in the response', async () => {
     mockAllZero();
     const result = await getSummary(RANGE_INPUT);
-    expect(result.range).toEqual({ startDate: RANGE_INPUT.startDate, endDate: RANGE_INPUT.endDate });
+    expect(result.range).toEqual({
+      startDate: RANGE_INPUT.startDate,
+      endDate: RANGE_INPUT.endDate,
+    });
   });
 });
 
 describe('getTrends', () => {
-  const RANGE_INPUT = { startDate: new Date('2026-01-01T00:00:00Z'), endDate: new Date('2026-01-01T02:00:00Z') };
+  const RANGE_INPUT = {
+    startDate: new Date('2026-01-01T00:00:00Z'),
+    endDate: new Date('2026-01-01T02:00:00Z'),
+  };
 
   it('uses the requested interval and zero-fills every bucket with no matching data', async () => {
     vi.mocked(dashboardRepository.eventTrendBuckets).mockResolvedValue([]);
@@ -212,7 +247,12 @@ describe('getTrends', () => {
     expect(result.interval).toBe('hour');
     expect(result.points).toHaveLength(3);
     for (const point of result.points) {
-      expect(point).toMatchObject({ eventCount: 0, alertCount: 0, incidentCount: 0, failedLoginCount: 0 });
+      expect(point).toMatchObject({
+        eventCount: 0,
+        alertCount: 0,
+        incidentCount: 0,
+        failedLoginCount: 0,
+      });
     }
   });
 
@@ -222,14 +262,26 @@ describe('getTrends', () => {
       { bucket, eventCount: 10, failedLoginCount: 4 },
     ]);
     vi.mocked(dashboardRepository.alertTrendBuckets).mockResolvedValue([{ bucket, alertCount: 2 }]);
-    vi.mocked(dashboardRepository.incidentTrendBuckets).mockResolvedValue([{ bucket, incidentCount: 1 }]);
+    vi.mocked(dashboardRepository.incidentTrendBuckets).mockResolvedValue([
+      { bucket, incidentCount: 1 },
+    ]);
 
     const result = await getTrends(RANGE_INPUT, 'hour');
     const filled = result.points.find((p) => p.bucket.getTime() === bucket.getTime());
-    expect(filled).toMatchObject({ eventCount: 10, failedLoginCount: 4, alertCount: 2, incidentCount: 1 });
+    expect(filled).toMatchObject({
+      eventCount: 10,
+      failedLoginCount: 4,
+      alertCount: 2,
+      incidentCount: 1,
+    });
 
     const other = result.points.find((p) => p.bucket.getTime() !== bucket.getTime());
-    expect(other).toMatchObject({ eventCount: 0, failedLoginCount: 0, alertCount: 0, incidentCount: 0 });
+    expect(other).toMatchObject({
+      eventCount: 0,
+      failedLoginCount: 0,
+      alertCount: 0,
+      incidentCount: 0,
+    });
   });
 
   it('auto-selects daily buckets for a wide range with no explicit interval', async () => {
@@ -258,7 +310,10 @@ describe('getTrends', () => {
 });
 
 describe('getSeverityDistribution', () => {
-  const RANGE_INPUT = { startDate: new Date('2026-01-01T00:00:00Z'), endDate: new Date('2026-01-02T00:00:00Z') };
+  const RANGE_INPUT = {
+    startDate: new Date('2026-01-01T00:00:00Z'),
+    endDate: new Date('2026-01-02T00:00:00Z'),
+  };
 
   it('returns all four severities in fixed LOW->CRITICAL order, zero-filling any missing', async () => {
     vi.mocked(dashboardRepository.alertSeverityDistribution).mockResolvedValue([
@@ -287,7 +342,10 @@ describe('getSeverityDistribution', () => {
 });
 
 describe('getTimeline', () => {
-  const RANGE_INPUT = { startDate: new Date('2026-01-01T00:00:00Z'), endDate: new Date('2026-01-02T00:00:00Z') };
+  const RANGE_INPUT = {
+    startDate: new Date('2026-01-01T00:00:00Z'),
+    endDate: new Date('2026-01-02T00:00:00Z'),
+  };
 
   function makeEvent(overrides: Partial<{ id: string; createdAt: Date }> = {}) {
     return {
@@ -342,7 +400,9 @@ describe('getTimeline', () => {
   }
 
   it('normalizes each source into {timestamp, type, severity, source, summary, referenceId} — nothing else', async () => {
-    vi.mocked(dashboardRepository.recentEventsForTimeline).mockResolvedValue([makeEvent()] as never);
+    vi.mocked(dashboardRepository.recentEventsForTimeline).mockResolvedValue([
+      makeEvent(),
+    ] as never);
     vi.mocked(dashboardRepository.recentAlertsForTimeline).mockResolvedValue([]);
     vi.mocked(dashboardRepository.recentIncidentsForTimeline).mockResolvedValue([]);
 
@@ -351,7 +411,11 @@ describe('getTimeline', () => {
     expect(Object.keys(result.entries[0]!).sort()).toEqual(
       ['timestamp', 'type', 'severity', 'source', 'summary', 'referenceId'].sort(),
     );
-    expect(result.entries[0]).toMatchObject({ source: 'SecurityEvent', type: 'LOGIN_FAILURE', referenceId: 'evt-1' });
+    expect(result.entries[0]).toMatchObject({
+      source: 'SecurityEvent',
+      type: 'LOGIN_FAILURE',
+      referenceId: 'evt-1',
+    });
   });
 
   it('merges mixed SecurityEvent/Alert/Incident sources into one newest-first feed', async () => {
@@ -366,7 +430,11 @@ describe('getTimeline', () => {
     ] as never);
 
     const result = await getTimeline(RANGE_INPUT, 50);
-    expect(result.entries.map((e) => e.referenceId)).toEqual(['incident-latest', 'alert-mid', 'evt-early']);
+    expect(result.entries.map((e) => e.referenceId)).toEqual([
+      'incident-latest',
+      'alert-mid',
+      'evt-early',
+    ]);
     expect(result.entries.map((e) => e.source)).toEqual(['Incident', 'Alert', 'SecurityEvent']);
   });
 
@@ -383,7 +451,9 @@ describe('getTimeline', () => {
     const resultA = await getTimeline(RANGE_INPUT, 50);
     const resultB = await getTimeline(RANGE_INPUT, 50);
     expect(resultA.entries.map((e) => e.referenceId)).toEqual(['evt-zzz', 'evt-aaa']);
-    expect(resultB.entries.map((e) => e.referenceId)).toEqual(resultA.entries.map((e) => e.referenceId));
+    expect(resultB.entries.map((e) => e.referenceId)).toEqual(
+      resultA.entries.map((e) => e.referenceId),
+    );
   });
 
   it('enforces the limit after merging, even when every source independently stays under it', async () => {
@@ -391,7 +461,9 @@ describe('getTimeline', () => {
       makeEvent({ id: 'e1' }),
       makeEvent({ id: 'e2' }),
     ] as never);
-    vi.mocked(dashboardRepository.recentAlertsForTimeline).mockResolvedValue([makeAlert({ id: 'a1' })] as never);
+    vi.mocked(dashboardRepository.recentAlertsForTimeline).mockResolvedValue([
+      makeAlert({ id: 'a1' }),
+    ] as never);
     vi.mocked(dashboardRepository.recentIncidentsForTimeline).mockResolvedValue([
       makeIncident({ id: 'i1' }),
     ] as never);
@@ -401,9 +473,15 @@ describe('getTimeline', () => {
   });
 
   it('never includes a password/token/secret field on any timeline entry (structural: the DTO mapping has no such field to leak)', async () => {
-    vi.mocked(dashboardRepository.recentEventsForTimeline).mockResolvedValue([makeEvent()] as never);
-    vi.mocked(dashboardRepository.recentAlertsForTimeline).mockResolvedValue([makeAlert()] as never);
-    vi.mocked(dashboardRepository.recentIncidentsForTimeline).mockResolvedValue([makeIncident()] as never);
+    vi.mocked(dashboardRepository.recentEventsForTimeline).mockResolvedValue([
+      makeEvent(),
+    ] as never);
+    vi.mocked(dashboardRepository.recentAlertsForTimeline).mockResolvedValue([
+      makeAlert(),
+    ] as never);
+    vi.mocked(dashboardRepository.recentIncidentsForTimeline).mockResolvedValue([
+      makeIncident(),
+    ] as never);
 
     const result = await getTimeline(RANGE_INPUT, 50);
     const serialized = JSON.stringify(result);
@@ -415,7 +493,10 @@ describe('getTimeline', () => {
 });
 
 describe('getTopSources', () => {
-  const RANGE_INPUT = { startDate: new Date('2026-01-01T00:00:00Z'), endDate: new Date('2026-01-02T00:00:00Z') };
+  const RANGE_INPUT = {
+    startDate: new Date('2026-01-01T00:00:00Z'),
+    endDate: new Date('2026-01-02T00:00:00Z'),
+  };
 
   it('enriches each top source with its failedLoginCount and alertCount', async () => {
     vi.mocked(dashboardRepository.topSourcesByEventCount).mockResolvedValue([

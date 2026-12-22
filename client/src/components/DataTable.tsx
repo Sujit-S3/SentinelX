@@ -32,7 +32,12 @@ export function DataTable<T>({ columns, rows, getRowKey, onRowActivate }: DataTa
     // scrollable-region-focusable rule; only reproduces on a table wide
     // enough to actually overflow, but the fix belongs here once for every
     // DataTable instance, not per page).
-    <div className="scrollbar-thin overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table content">
+    <div
+      className="scrollbar-thin overflow-x-auto"
+      tabIndex={0}
+      role="region"
+      aria-label="Scrollable table content"
+    >
       <table className="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-border text-xs uppercase tracking-wide text-muted">
@@ -64,7 +69,9 @@ export function DataTable<T>({ columns, rows, getRowKey, onRowActivate }: DataTa
                   : undefined
               }
               className={`group border-b border-border/60 transition-colors ${
-                onRowActivate ? 'cursor-pointer hover:bg-surface-elevated focus-visible:bg-surface-elevated' : ''
+                onRowActivate
+                  ? 'cursor-pointer hover:bg-surface-elevated focus-visible:bg-surface-elevated'
+                  : ''
               }`}
             >
               {columns.map((col) => (

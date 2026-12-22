@@ -27,7 +27,11 @@ describe('auditLogRepository.list', () => {
   });
 
   it('filters by action alone', async () => {
-    await auditLogRepository.list({ filters: { action: AuditAction.LOGIN_SUCCESS }, skip: 0, take: 50 });
+    await auditLogRepository.list({
+      filters: { action: AuditAction.LOGIN_SUCCESS },
+      skip: 0,
+      take: 50,
+    });
     const call = vi.mocked(prisma.auditLog.findMany).mock.calls[0]?.[0];
     expect(call?.where).toEqual({ action: AuditAction.LOGIN_SUCCESS });
   });
@@ -67,14 +71,22 @@ describe('auditLogRepository.list', () => {
   it('combines startDate and endDate into a single range condition', async () => {
     const start = new Date('2026-01-01T00:00:00Z');
     const end = new Date('2026-01-31T23:59:59Z');
-    await auditLogRepository.list({ filters: { startDate: start, endDate: end }, skip: 0, take: 50 });
+    await auditLogRepository.list({
+      filters: { startDate: start, endDate: end },
+      skip: 0,
+      take: 50,
+    });
     const call = vi.mocked(prisma.auditLog.findMany).mock.calls[0]?.[0];
     expect(call?.where).toEqual({ createdAt: { gte: start, lte: end } });
   });
 
   it('combines multiple distinct filters (action + resourceType + actorId) in one query', async () => {
     await auditLogRepository.list({
-      filters: { action: AuditAction.ALERT_STATUS_CHANGED, resourceType: 'Alert', actorId: 'user-1' },
+      filters: {
+        action: AuditAction.ALERT_STATUS_CHANGED,
+        resourceType: 'Alert',
+        actorId: 'user-1',
+      },
       skip: 0,
       take: 50,
     });
@@ -102,7 +114,9 @@ describe('auditLogRepository.list', () => {
   it('includes a minimal actor summary (id, email, name, role only)', async () => {
     await auditLogRepository.list({ filters: {}, skip: 0, take: 50 });
     const call = vi.mocked(prisma.auditLog.findMany).mock.calls[0]?.[0];
-    expect(call?.include).toEqual({ actor: { select: { id: true, email: true, name: true, role: true } } });
+    expect(call?.include).toEqual({
+      actor: { select: { id: true, email: true, name: true, role: true } },
+    });
   });
 
   it('runs the count query against the same where clause used for the page query', async () => {

@@ -16,11 +16,7 @@ describe('requireRole', () => {
 
   it('allows a role explicitly in the allowlist', () => {
     const next = vi.fn();
-    requireRole('ADMIN', 'ANALYST')(
-      fakeReq({ id: 'u1', role: 'ANALYST' }),
-      {} as Response,
-      next,
-    );
+    requireRole('ADMIN', 'ANALYST')(fakeReq({ id: 'u1', role: 'ANALYST' }), {} as Response, next);
     expect(next).toHaveBeenCalledWith();
   });
 

@@ -320,6 +320,24 @@ from the source alone.
 
 ---
 
+## Residual risks (current build)
+
+- **Seed demo credentials**: the `@sentinelx.local` demo accounts must be
+  changed/removed before real use; defaults are visible in the seed source
+  (production seeding is guarded but not impossible).
+- **No MFA, email verification, or password reset.**
+- **Mock intelligence by default**: IP/domain reputation are deterministic
+  mocks unless AbuseIPDB/VirusTotal keys are set; geolocation is mock-only,
+  so impossible-travel findings are demonstrative until a real geo
+  provider exists.
+- **Single-instance assumptions**: API, detection worker, and dispatcher
+  share one process; no HA/leader-election/queue observability.
+- **No TLS termination in compose** and **`trust proxy` not enabled**
+  (per-IP limits/audit IPs see the proxy until configured for the exact
+  hop count).
+- **Audit log append-only by application convention**, not DB-enforced/WORM;
+  audit writes are best-effort.
+
 ## Out of scope for this threat model
 
 - Physical/host-level security of wherever this is deployed.

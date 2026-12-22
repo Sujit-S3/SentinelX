@@ -4,8 +4,8 @@
 
 ![SentinelX Hero Banner](docs/assets/sentinelx-banner.jpg)
 
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Express](https://img.shields.io/badge/Express-4.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
@@ -15,7 +15,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-**Engineered by Sujit** &bull; *SOC-Grade Detection Engine &bull; Zero Hardcoded Mocks &bull; Append-Only Audit Trails &bull; Production-Hardened*
+**Engineered by Sujit** &bull; _SOC-Grade Detection Engine &bull; Zero Hardcoded Mocks &bull; Append-Only Audit Trails &bull; Production-Hardened_
 
 </div>
 
@@ -26,6 +26,7 @@
 When looking at typical portfolio "security dashboards", I found that almost all of them were purely cosmetic. They render hardcoded statistics, fake charts, and static UI cards with zero detection logic or database transactions backing them up.
 
 I built **SentinelX** to solve this. I wanted an authentic, production-grade Security Operations Center (SOC) platform where:
+
 - **Every metric and chart is a live database query** calculated in real time.
 - **Every alert exists because a real detection rule** ingested and evaluated raw security telemetry.
 - **Every state transition follows an enforceable state machine** with role-based access control (RBAC) and immutable audit logging.
@@ -59,13 +60,13 @@ sequenceDiagram
     Note over Server,DB: Atomic Transaction: Event + Outbox Record
     Server->>DB: Save SecurityEvent + DetectionDispatch Outbox Row
     Server->>Queue: Push Event to Ingestion Job Queue
-    Server-->>Client: 202 Accepted (Durable Ingest)
+    Server-->>Client: 201 Created (Durable Ingest)
     Queue->>Worker: Consume Event
     Worker->>Detector: Run Detection Engine (Brute Force, Geo, Anomaly, Reputation)
     alt Threat Detected
         Detector->>Classifier: Evaluate Findings & Calculate Score
         Classifier->>DB: Upsert Deduplicated Alert (Constraint-based)
-        DB-->>Analyst: Live WebSocket / Polling Alert Feed
+        DB-->>Analyst: TanStack Query Polling Alert Feed
         Analyst->>Server: Triage -> Promote to Incident -> Isolate / Resolve
     end
 ```
@@ -74,7 +75,7 @@ sequenceDiagram
 
 1. **Transactional Outbox Dispatch:** I made sure detection coverage survives a Redis restart or queue failure. Raw security events and their dispatch outbox rows are committed within the exact same database transaction.
 2. **Deterministic Deduplication:** Alerts are deduplicated using database unique constraints (`ruleId` + dimension hash + sliding time window), eliminating duplicate noise without relying on flaky in-memory caches.
-3. **Pluggable Threat Intelligence:** I engineered clean adapter contracts (`IIpReputationProvider`, `IDomainReputationProvider`, `IGeoLocationProvider`) allowing immediate integration with commercial threat feeds (AbuseIPDB, VirusTotal) with zero detector refactoring.
+3. **Pluggable Threat Intelligence:** I engineered clean adapter contracts (`IIpReputationProvider`, `IDomainReputationProvider`, `IGeoLocationProvider`) with deterministic zero-config mock defaults, plus optional real adapters for **AbuseIPDB** (`ABUSEIPDB_API_KEY`) and **VirusTotal** (`VIRUSTOTAL_API_KEY`) activated purely via environment variables (geolocation remains mock-only).
 
 ---
 
@@ -87,7 +88,7 @@ I designed the analyst console to deliver low-latency incident triage, granular 
 ### Core Workflows I Implemented
 
 - **Live Telemetry & Aggregation:** Five live-queried dashboard endpoints delivering volume trends, severity breakdowns (Critical, High, Medium, Low), incident status distributions, and top source IPs.
-- **Alert Triage & State Machine:** Full alert lifecycle management (`OPEN` &rarr; `TRIAGED` &rarr; `RESOLVED` / `DISMISSED`) protected against race conditions using strict conditional state checking.
+- **Alert Triage & State Machine:** Full alert lifecycle management (`OPEN` &rarr; `ACKNOWLEDGED` &rarr; `RESOLVED` / `FALSE_POSITIVE`) protected against race conditions using strict conditional state checking.
 - **Incident Investigation Workbench:** Direct promotion of correlated alerts into formal incidents. Analysts can assign responders, log append-only investigation notes, and manage containment states.
 - **Granular RBAC (`ADMIN`, `ANALYST`, `VIEWER`):** Enforced server-side across all controllers and independently validated with automated penetration checks.
 - **Immutable Audit Trail:** An append-only log capturing every privilege change, incident modification, and triage decision for compliance and forensic reconstruction.
@@ -96,21 +97,24 @@ I designed the analyst console to deliver low-latency incident triage, granular 
 
 ## Detection Engines I Built
 
-I wrote and tuned four specialized detection engines operating within the BullMQ worker pipeline:
+I wrote and tuned six specialized detection rules operating within the BullMQ worker pipeline:
 
-| Detector | Logic & Algorithm | Threat Addressed |
-|---|---|---|
-| **Brute Force Detector** | Sliding-window threshold aggregation over Redis/PostgreSQL counting failed authentication attempts within a temporal window. | Credential stuffing, dictionary attacks, brute force authentication. |
-| **Impossible Travel Detector** | Great-circle distance (Haversine formula) calculation across consecutive logins against elapsed time to compute physical travel velocity. | Account takeover, credential theft, session hijacking across geographic locations. |
-| **Reputation Provider** | Real-time IP and domain threat intelligence cache lookup comparing inbound traffic against reputation feeds. | Malicious botnets, known C2 servers, tor exit nodes, compromised proxy ranges. |
-| **Anomaly Baseline Detector** | Compares current event volume spikes against dynamic historical baseline standard deviations. | Volume anomalies, DDoS indicators, data exfiltration bursts, stealth scans. |
+| Detector                       | Logic & Algorithm                                                                                                                                                                                                  | Threat Addressed                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| **Brute Force Detector**       | Sliding-window threshold aggregation over PostgreSQL counting failed authentication attempts per IP and per account within a temporal window.                                                                      | Credential stuffing, dictionary attacks, brute force authentication.               |
+| **Suspicious Login Detector**  | Flags successful logins preceded by failed-login bursts or originating from a source IP not seen in the user's recent login history.                                                                               | Credential compromise, unauthorized access from unfamiliar infrastructure.         |
+| **Impossible Travel Detector** | Great-circle distance (Haversine formula) calculation across consecutive logins against elapsed time to compute physical travel velocity (using `IGeoLocationProvider`, currently deterministic mock geo anchors). | Account takeover, credential theft, session hijacking across geographic locations. |
+| **IP Reputation Detector**     | Cache-first IP threat intelligence lookup (`ReputationCache` + deterministic mock by default, or live AbuseIPDB when `ABUSEIPDB_API_KEY` is configured).                                                           | Malicious botnets, known C2 servers, compromised hosts.                            |
+| **Domain Reputation Detector** | Cache-first domain threat intelligence lookup (`ReputationCache` + deterministic mock by default, or live VirusTotal v3 when `VIRUSTOTAL_API_KEY` is configured).                                                  | Phishing domains, malware distribution, known C2 domains.                          |
+| **Anomaly Baseline Detector**  | Compares current event volume spikes against dynamic historical hourly baseline z-scores.                                                                                                                          | Volume anomalies, API abuse bursts, stealth scans.                                 |
 
 ---
 
 ## My Tech Stack
 
 ### Backend
-- **Runtime:** Node.js (v18+) with TypeScript
+
+- **Runtime:** Node.js (v22+) with TypeScript 6.x
 - **Web Framework:** Express 4.x
 - **Database & ORM:** PostgreSQL 16 with Prisma ORM
 - **Queue & In-Memory Store:** Redis 7 with BullMQ and ioredis
@@ -119,6 +123,7 @@ I wrote and tuned four specialized detection engines operating within the BullMQ
 - **Logging:** Structured JSON logging via Pino
 
 ### Frontend
+
 - **Framework:** React 19 with TypeScript and Vite
 - **Styling:** Tailwind CSS v4 with custom dark/light theme tokens
 - **Routing & State:** React Router v7 and TanStack Query v5
@@ -126,6 +131,7 @@ I wrote and tuned four specialized detection engines operating within the BullMQ
 - **Analyst UX:** `cmdk` quick command palette, keyboard shortcuts, accessible ARIA primitives
 
 ### Infrastructure & DevOps
+
 - **Containerization:** Docker & Docker Compose (Development & Hardened Production)
 - **Testing:** Vitest, Supertest, React Testing Library
 - **CI/CD:** GitHub Actions automated test & lint pipeline
@@ -136,11 +142,11 @@ I wrote and tuned four specialized detection engines operating within the BullMQ
 
 I believe strongly in test-driven resilience. Every service, detector, state transition, and authorization boundary in SentinelX is backed by automated tests:
 
-| Test Suite | Total Tests | Status | Coverage Focus |
-|---|:---:|:---:|---|
-| **Backend Suite** | **786** | PASS | Detectors, API endpoints, RBAC enforcement, Outbox pipeline, Auth |
-| **Frontend Suite** | **63** | PASS | State machine forms, Dashboard aggregations, Theme transitions |
-| **Total Automated Tests** | **849** | PASS | 100% Passing & Live Docker-verified |
+| Test Suite                | Total Tests | Status | Coverage Focus                                                                                                          |
+| ------------------------- | :---------: | :----: | ----------------------------------------------------------------------------------------------------------------------- |
+| **Backend Suite**         |   **808**   |  PASS  | Detectors, API endpoints, OpenAPI contract, RBAC enforcement, Outbox pipeline, Auth, Zod 4 bounds                       |
+| **Frontend Suite**        |   **83**    |  PASS  | State machine forms, Dashboard aggregations, Theme transitions, 20 `axe-core` page/theme checks                         |
+| **Total Automated Tests** |   **891**   |  PASS  | 100% Passing, verified 2026-12-22 (DB/Redis mocked at the Vitest boundary; see docs/testing.md for what is not covered) |
 
 ---
 
@@ -149,22 +155,26 @@ I believe strongly in test-driven resilience. Every service, detector, state tra
 Here is how you can clone and run my project on your local machine:
 
 ### Prerequisites
-- Node.js 18+ & npm 9+
+
+- Node.js 22+ & npm 10+
 - Docker & Docker Compose
 - Git
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/Sujit-S3/SentinelX.git
 cd SentinelX
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
 ### 3. Setup Environment Variables
+
 ```bash
 cp .env.example .env
 cp .env.example server/.env
@@ -172,15 +182,18 @@ cp .env.example server/.env
 # Generate secure random keys for JWT secrets:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
-*(Update `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in `server/.env` with your generated values)*
+
+_(Update `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in `server/.env` with your generated values)_
 
 ### 4. Start Infrastructure (PostgreSQL & Redis)
+
 ```bash
 docker compose up -d
 docker compose ps
 ```
 
 ### 5. Run Database Migrations & Seeds
+
 ```bash
 cd server
 npx prisma migrate deploy
@@ -188,7 +201,22 @@ npx prisma db seed
 cd ..
 ```
 
+The seed creates one demo account per role (public registration only ever
+creates `VIEWER` accounts) plus sample failed-login events so the
+brute-force detector raises a real alert on first run:
+
+| Role    | Email                     | Password (local dev only) |
+| ------- | ------------------------- | ------------------------- |
+| ADMIN   | `admin@sentinelx.local`   | `Admin@12345`             |
+| ANALYST | `analyst@sentinelx.local` | `Analyst@12345`           |
+| VIEWER  | `viewer@sentinelx.local`  | `Viewer@12345`            |
+
+Override with `SEED_ADMIN_PASSWORD` / `SEED_ANALYST_PASSWORD` /
+`SEED_VIEWER_PASSWORD`. The seed refuses to run with
+`NODE_ENV=production` unless `SEED_ALLOW_PRODUCTION=true` is set.
+
 ### 6. Start the Development Servers
+
 Open two terminal windows:
 
 ```bash
@@ -206,11 +234,13 @@ Interactive OpenAPI / Swagger documentation is available at **`http://localhost:
 
 ## Production Docker Deployment
 
-I also created a production-ready, hardened multi-container Docker configuration:
+I also created a hardened multi-container Docker configuration (public cloud/HTTPS deployment is not yet performed — see [Deployment Guide](docs/deployment.md)):
 
 ```bash
-# Spin up the complete hardened stack
-docker compose -f docker-compose.prod.yml up --build -d
+# Build images, apply migrations, and spin up the complete hardened stack
+docker compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml run --rm migrate
+docker compose -f docker-compose.prod.yml up -d
 
 # Verify all containers are healthy
 docker compose -f docker-compose.prod.yml ps
@@ -229,7 +259,7 @@ SentinelX/
 │   │   ├── layouts/            # Main SOC shell & responsive navigation
 │   │   ├── lib/                # API client, query hooks, theme manager
 │   │   └── routes/             # Protected routes and role-based views
-│   └── tests/                  # Client component and page integration tests
+│   └── src/test/               # Client tests (plus co-located *.test.tsx beside pages/routes)
 ├── server/                     # Node.js + Express API Backend
 │   ├── prisma/                 # Schema definitions, migrations, and seed scripts
 │   ├── src/
@@ -241,14 +271,16 @@ SentinelX/
 │   │   ├── openapi/            # Auto-generated OpenAPI v3 documentation
 │   │   ├── repositories/       # Prisma database access layer
 │   │   └── services/           # Business logic, state machines, outbox dispatch
-│   └── tests/                  # 786 backend unit and integration tests
+│   └── tests/                  # 808 backend unit and integration tests
 ├── docs/                       # Technical specifications, schema, and threat models
 │   ├── assets/                 # Architecture diagrams, banners, and screenshots
 │   ├── api.md                  # Comprehensive API documentation
-│   ├── architecture.md         # In-depth system design & Phase 11 validation
+│   ├── architecture.md         # In-depth system design
 │   ├── database-schema.md      # Schema relationships, indexes, and constraints
 │   ├── security.md             # Implemented cryptographic and defensive controls
 │   └── threat-model.md         # STRIDE threat model & residual risk assessment
+├── .github/workflows/ci.yml    # GitHub Actions CI pipeline
+├── .dockerignore               # Docker build context exclusions
 ├── docker-compose.yml          # Local PostgreSQL & Redis infrastructure
 ├── docker-compose.prod.yml     # Complete containerized production deployment
 └── package.json                # Workspaces configuration and scripts
@@ -259,19 +291,21 @@ SentinelX/
 ## Detailed Technical Documentation
 
 I've documented every architectural, security, and algorithmic decision across dedicated specifications:
-- [System Architecture & Data Flow](docs/architecture.md) &bull; *Complete design and Phase 11 live verification results*
-- [Frontend Architecture](docs/frontend-architecture.md) &bull; *Design tokens, state management, and accessibility*
-- [Database Schema Reference](docs/database-schema.md) &bull; *Entity relationships, indices, and constraints*
-- [API Specification](docs/api.md) &bull; *Endpoint reference, request payloads, and response formats*
-- [Threat Model (STRIDE)](docs/threat-model.md) &bull; *Threat analysis, mitigations, and security boundaries*
-- [Security Controls Reference](docs/security.md) &bull; *Cryptographic standards, session handling, and CORS policy*
-- [Testing Guide](docs/testing.md) &bull; *Running test suites and verifying detector assertions*
-- [Deployment Guide](docs/deployment.md) &bull; *Production Docker, environment hardening, and operations*
+
+- [System Architecture & Data Flow](docs/architecture.md) &bull; _Complete design and data flow_
+- [Frontend Architecture](docs/frontend-architecture.md) &bull; _Design tokens, state management, and accessibility_
+- [Database Schema Reference](docs/database-schema.md) &bull; _Entity relationships, indices, and constraints_
+- [API Specification](docs/api.md) &bull; _Endpoint reference, request payloads, and response formats_
+- [Threat Model (STRIDE)](docs/threat-model.md) &bull; _Threat analysis, mitigations, and security boundaries_
+- [Security Controls Reference](docs/security.md) &bull; _Cryptographic standards, session handling, and CORS policy_
+- [Testing Guide](docs/testing.md) &bull; _Running test suites and verifying detector assertions_
+- [Deployment Guide](docs/deployment.md) &bull; _Production Docker, environment hardening, and operations_
 
 ---
 
 ## Author
 
 **Sujit**
+
 - GitHub: [@Sujit-S3](https://github.com/Sujit-S3)
 - Portfolio: [Sujit-S3](https://github.com/Sujit-S3/Sujit-S3)

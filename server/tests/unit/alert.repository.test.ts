@@ -60,9 +60,17 @@ describe('alertRepository.updateStatusConditional', () => {
 
   it('passes resolvedAt through untouched when omitted (Prisma undefined = leave the column alone)', async () => {
     vi.mocked(prisma.alert.updateMany).mockResolvedValue({ count: 1 });
-    await alertRepository.updateStatusConditional('alert-1', 'OPEN', 'RESOLVED', new Date('2026-01-01T00:00:00Z'));
+    await alertRepository.updateStatusConditional(
+      'alert-1',
+      'OPEN',
+      'RESOLVED',
+      new Date('2026-01-01T00:00:00Z'),
+    );
     const call = vi.mocked(prisma.alert.updateMany).mock.calls[0]?.[0];
-    expect(call?.data).toEqual({ status: 'RESOLVED', resolvedAt: new Date('2026-01-01T00:00:00Z') });
+    expect(call?.data).toEqual({
+      status: 'RESOLVED',
+      resolvedAt: new Date('2026-01-01T00:00:00Z'),
+    });
   });
 });
 

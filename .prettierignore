@@ -4,3 +4,6 @@ build
 coverage
 package-lock.json
 .gitkeep
+
+# Restored prose documentation — keep byte-stable vs repo history
+docs

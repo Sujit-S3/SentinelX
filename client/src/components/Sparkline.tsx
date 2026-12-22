@@ -30,7 +30,9 @@ export function Sparkline({
     return [x, y] as const;
   });
 
-  const linePath = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+  const linePath = points
+    .map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`)
+    .join(' ');
   const areaPath = `${linePath} L${width},${height} L0,${height} Z`;
 
   return (
@@ -41,7 +43,14 @@ export function Sparkline({
       aria-hidden
     >
       <path d={areaPath} fill={color} opacity={0.12} />
-      <path d={linePath} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={linePath}
+        fill="none"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

@@ -28,7 +28,8 @@ export class SuspiciousLoginDetector implements IDetectionRule {
       return { status: 'not_applicable', reason: 'LOGIN_SUCCESS event has no associated user' };
     }
 
-    const { priorFailuresThreshold, windowSeconds, ipHistoryDays } = config.detection.suspiciousLogin;
+    const { priorFailuresThreshold, windowSeconds, ipHistoryDays } =
+      config.detection.suspiciousLogin;
 
     const failureSince = new Date(event.createdAt.getTime() - windowSeconds * 1000);
     const priorFailureCount = await securityEventRepository.countSince(

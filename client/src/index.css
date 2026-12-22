@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap");
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
 
 /* Tailwind v4 class-based dark mode — toggled via lib/theme adding/removing
  * `.dark` on <html>, not the OS media query, so the in-app switcher works
@@ -57,7 +57,9 @@
   /* --- Severity ladder (fixed meaning everywhere, never reordered) --- */
   --ui-low: #0e6b4e;
   --ui-low-soft: #e3efe7;
-  --ui-medium: #92660a;
+  /* #92660a measured 4.49:1 on --ui-medium-soft via live Chromium axe-core —
+   * 0.01 under WCAG AA's 4.5:1 for normal text. Darkened to 5.98:1 with margin. */
+  --ui-medium: #7a5407;
   --ui-medium-soft: #faf0da;
   /* #b1500f measured 4.41:1 on --ui-high-soft via axe-core — just under
    * WCAG AA's 4.5:1 for normal text. Darkened with margin, re-measured. */
@@ -156,9 +158,9 @@
   --radius-lg: 1rem; /* 16px — cards */
   --radius-xl: 1.25rem; /* 20px — modals, elevated panels */
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* Motion: 150–250ms for interface feedback, never longer. */
   --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);

@@ -6,7 +6,8 @@ type Size = 'sm' | 'md';
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-strong disabled:hover:bg-primary shadow-sm',
-  secondary: 'border border-border-strong bg-surface text-text hover:border-primary/50 hover:bg-surface-elevated',
+  secondary:
+    'border border-border-strong bg-surface text-text hover:border-primary/50 hover:bg-surface-elevated',
   danger: 'bg-critical text-on-primary hover:opacity-90',
   ghost: 'text-text-secondary hover:bg-surface-elevated hover:text-text',
 };
@@ -23,7 +24,18 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'primary', size = 'md', isLoading = false, disabled, className = '', children, ...rest }, ref) => (
+  (
+    {
+      variant = 'primary',
+      size = 'md',
+      isLoading = false,
+      disabled,
+      className = '',
+      children,
+      ...rest
+    },
+    ref,
+  ) => (
     <button
       ref={ref}
       type="button"

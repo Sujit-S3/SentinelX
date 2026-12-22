@@ -8,7 +8,9 @@ export function NotFoundPage() {
         <InboxIcon className="h-6 w-6" />
       </span>
       <h1 className="font-display text-xl font-semibold">Page not found</h1>
-      <p className="max-w-sm text-sm text-text-secondary">The page you&apos;re looking for doesn&apos;t exist or has moved.</p>
+      <p className="max-w-sm text-sm text-text-secondary">
+        The page you&apos;re looking for doesn&apos;t exist or has moved.
+      </p>
       <Link to="/dashboard" className="mt-2 text-sm font-medium text-primary hover:underline">
         Return to dashboard
       </Link>
