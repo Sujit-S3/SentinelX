@@ -28,26 +28,41 @@ afterAll(() => {
 describe('GET /health', () => {
   const app = createApp();
 
-  it('returns 200 with a liveness-style summary and a dependency snapshot', async () => {
-    const res = await request(app).get('/health');
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ status: 'ok', service: 'sentinelx-api' });
-    expect(typeof res.body.timestamp).toBe('string');
-    expect(typeof res.body.uptimeSeconds).toBe('number');
-    expect(res.body.dependencies).toEqual({ database: expect.any(String), redis: expect.any(String) });
-  }, REDIS_RETRY_BUDGET_MS);
+  it(
+    'returns 200 with a liveness-style summary and a dependency snapshot',
+    async () => {
+      const res = await request(app).get('/health');
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ status: 'ok', service: 'sentinelx-api' });
+      expect(typeof res.body.timestamp).toBe('string');
+      expect(typeof res.body.uptimeSeconds).toBe('number');
+      expect(res.body.dependencies).toEqual({
+        database: expect.any(String),
+        redis: expect.any(String),
+      });
+    },
+    REDIS_RETRY_BUDGET_MS,
+  );
 
-  it('sets an X-Request-Id response header', async () => {
-    const res = await request(app).get('/health');
-    expect(res.headers['x-request-id']).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-    );
-  }, REDIS_RETRY_BUDGET_MS);
+  it(
+    'sets an X-Request-Id response header',
+    async () => {
+      const res = await request(app).get('/health');
+      expect(res.headers['x-request-id']).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      );
+    },
+    REDIS_RETRY_BUDGET_MS,
+  );
 
-  it('echoes an inbound X-Request-Id instead of generating a new one', async () => {
-    const res = await request(app).get('/health').set('X-Request-Id', 'caller-supplied-id');
-    expect(res.headers['x-request-id']).toBe('caller-supplied-id');
-  }, REDIS_RETRY_BUDGET_MS);
+  it(
+    'echoes an inbound X-Request-Id instead of generating a new one',
+    async () => {
+      const res = await request(app).get('/health').set('X-Request-Id', 'caller-supplied-id');
+      expect(res.headers['x-request-id']).toBe('caller-supplied-id');
+    },
+    REDIS_RETRY_BUDGET_MS,
+  );
 });
 
 describe('GET /health/live', () => {
@@ -94,7 +109,10 @@ describe('GET /health/ready', () => {
 
     const res = await request(app).get('/health/ready');
     expect(res.status).toBe(503);
-    expect(res.body).toMatchObject({ status: 'not_ready', checks: { database: 'ok', redis: 'error' } });
+    expect(res.body).toMatchObject({
+      status: 'not_ready',
+      checks: { database: 'ok', redis: 'error' },
+    });
   });
 });
 

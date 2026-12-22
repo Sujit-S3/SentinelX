@@ -14,7 +14,12 @@ vi.mock('../lib/auth/useAuth', () => ({ useAuth: () => mockUseAuth() }));
 // ADMIN-only audit panel: stubbed so ADMIN-role tests below don't fire a
 // real, unmocked network request against the audit-logs endpoint.
 vi.mock('../features/audit/hooks', () => ({
-  useAuditLogs: () => ({ isLoading: false, isError: false, error: null, data: { logs: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } } }),
+  useAuditLogs: () => ({
+    isLoading: false,
+    isError: false,
+    error: null,
+    data: { logs: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } },
+  }),
 }));
 
 const OPEN_ALERT: AlertDetail = {
@@ -58,7 +63,9 @@ describe('AlertDetailPage — action visibility follows role and the backend sta
 
   it('ADMIN sees the legal transition buttons, assignment, and promotion for an OPEN alert', async () => {
     renderAlertDetail('ADMIN');
-    await waitFor(() => expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument(),
+    );
 
     // OPEN's legal transitions are ACKNOWLEDGED, RESOLVED, FALSE_POSITIVE.
     expect(screen.getByRole('button', { name: /mark acknowledged/i })).toBeInTheDocument();
@@ -70,7 +77,9 @@ describe('AlertDetailPage — action visibility follows role and the backend sta
 
   it('ANALYST sees the same management actions as ADMIN (alerts have no admin-only transition)', async () => {
     renderAlertDetail('ANALYST');
-    await waitFor(() => expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument(),
+    );
 
     expect(screen.getByRole('button', { name: /mark acknowledged/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Promote to incident' })).toBeInTheDocument();
@@ -78,7 +87,9 @@ describe('AlertDetailPage — action visibility follows role and the backend sta
 
   it('VIEWER sees none of the management actions — strictly read-only', async () => {
     renderAlertDetail('VIEWER');
-    await waitFor(() => expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument(),
+    );
 
     expect(screen.queryByRole('button', { name: /mark acknowledged/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Assign to me' })).not.toBeInTheDocument();
@@ -86,9 +97,15 @@ describe('AlertDetailPage — action visibility follows role and the backend sta
   });
 
   it('never offers "promote to incident" once resolved — only a link to the linked incident is possible, and it is absent with none linked', async () => {
-    vi.mocked(alertsApi.getAlertById).mockResolvedValue({ ...OPEN_ALERT, status: 'RESOLVED', resolvedAt: '2026-01-02T00:00:00.000Z' });
+    vi.mocked(alertsApi.getAlertById).mockResolvedValue({
+      ...OPEN_ALERT,
+      status: 'RESOLVED',
+      resolvedAt: '2026-01-02T00:00:00.000Z',
+    });
     renderAlertDetail('ADMIN');
-    await waitFor(() => expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Brute-force login attempts detected')).toBeInTheDocument(),
+    );
 
     // RESOLVED is terminal: legalAlertTransitions('RESOLVED') is empty.
     expect(screen.queryByRole('button', { name: /mark/i })).not.toBeInTheDocument();

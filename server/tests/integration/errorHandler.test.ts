@@ -6,11 +6,7 @@ import { z } from 'zod';
 import { errorHandler } from '../../src/middleware/errorHandler';
 import { notFoundHandler } from '../../src/middleware/notFoundHandler';
 import { requestLogger } from '../../src/middleware/requestLogger';
-import {
-  AuthenticationError,
-  AuthorizationError,
-  ValidationError,
-} from '../../src/utils/errors';
+import { AuthenticationError, AuthorizationError, ValidationError } from '../../src/utils/errors';
 
 /**
  * A minimal test-only app exercising the real error-handling middleware
@@ -202,12 +198,15 @@ describe('errorHandler (direct unit calls for Prisma error mapping)', () => {
   });
 
   it('maps a body-parser-style SyntaxError (.status = 400, the http-errors convention) to 400, not 500', () => {
-    const parseError = Object.assign(new SyntaxError('Unexpected token \'n\', "null" is not valid JSON'), {
-      status: 400,
-      statusCode: 400,
-      expose: true,
-      body: 'null',
-    });
+    const parseError = Object.assign(
+      new SyntaxError('Unexpected token \'n\', "null" is not valid JSON'),
+      {
+        status: 400,
+        statusCode: 400,
+        expose: true,
+        body: 'null',
+      },
+    );
     const res = mockResponse();
 
     errorHandler(parseError, req, res as unknown as Response, next);
@@ -219,7 +218,12 @@ describe('errorHandler (direct unit calls for Prisma error mapping)', () => {
   it('does not misfire on an unrelated plain SyntaxError with no .status (still falls through to the generic 500)', () => {
     const res = mockResponse();
 
-    errorHandler(new SyntaxError('unexpected token in application code'), req, res as unknown as Response, next);
+    errorHandler(
+      new SyntaxError('unexpected token in application code'),
+      req,
+      res as unknown as Response,
+      next,
+    );
 
     expect(res.statusCode).toBe(500);
     expect(res.body).toMatchObject({ success: false, error: { code: 'INTERNAL_SERVER_ERROR' } });

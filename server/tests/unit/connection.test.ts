@@ -34,7 +34,9 @@ describe('createBullMQConnection', () => {
 
   it('the error listener logs rather than throwing or rejecting', () => {
     createBullMQConnection();
-    const errorHandler = mockOn.mock.calls.find((call) => call[0] === 'error')?.[1] as (err: unknown) => void;
+    const errorHandler = mockOn.mock.calls.find((call) => call[0] === 'error')?.[1] as (
+      err: unknown,
+    ) => void;
     expect(() => errorHandler(new Error('ECONNREFUSED'))).not.toThrow();
   });
 

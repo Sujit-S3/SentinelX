@@ -27,7 +27,7 @@ export const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900), // 15 min
   REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(604800), // 7 days
 
-  CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL'),
+  CLIENT_URL: z.url('CLIENT_URL must be a valid URL'),
   CORS_ORIGIN: z.string().min(1, 'CORS_ORIGIN is required'),
 
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).optional(),

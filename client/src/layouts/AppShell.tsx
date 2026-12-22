@@ -62,7 +62,15 @@ function initials(name: string): string {
   return ((parts[0]?.[0] ?? '') + (parts[parts.length - 1]?.[0] ?? '')).toUpperCase();
 }
 
-function NavList({ items, collapsed, onNavigate }: { items: NavItem[]; collapsed: boolean; onNavigate?: () => void }) {
+function NavList({
+  items,
+  collapsed,
+  onNavigate,
+}: {
+  items: NavItem[];
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
   const { user } = useAuth();
   return (
     <ul className="flex flex-col gap-0.5 px-3">
@@ -88,25 +96,39 @@ function NavList({ items, collapsed, onNavigate }: { items: NavItem[]; collapsed
               {!collapsed && <span className="truncate">{item.label}</span>}
             </NavLink>
           );
-          return <li key={item.to}>{collapsed ? <Tooltip label={item.label}>{link}</Tooltip> : link}</li>;
+          return (
+            <li key={item.to}>{collapsed ? <Tooltip label={item.label}>{link}</Tooltip> : link}</li>
+          );
         })}
     </ul>
   );
 }
 
-function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+function SidebarContent({
+  collapsed,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
   const { user, logout } = useAuth();
 
   return (
     <div className="flex h-full flex-col py-5">
-      <div className={`mb-6 flex items-center gap-2.5 px-4 ${collapsed ? 'justify-center px-0' : ''}`}>
+      <div
+        className={`mb-6 flex items-center gap-2.5 px-4 ${collapsed ? 'justify-center px-0' : ''}`}
+      >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">
           <ShieldIcon className="h-[18px] w-[18px]" />
         </span>
         {!collapsed && (
           <div className="min-w-0">
-            <p className="truncate font-display text-sm font-semibold leading-tight text-text">SentinelX</p>
-            <p className="truncate text-[11px] leading-tight text-muted">Threat Detection Platform</p>
+            <p className="truncate font-display text-sm font-semibold leading-tight text-text">
+              SentinelX
+            </p>
+            <p className="truncate text-[11px] leading-tight text-muted">
+              Threat Detection Platform
+            </p>
           </div>
         )}
       </div>
@@ -118,7 +140,9 @@ function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavig
       </nav>
 
       {user && (
-        <div className={`mt-3 border-t border-border px-3 pt-3 ${collapsed ? 'flex justify-center' : ''}`}>
+        <div
+          className={`mt-3 border-t border-border px-3 pt-3 ${collapsed ? 'flex justify-center' : ''}`}
+        >
           {collapsed ? (
             <Tooltip label={`${user.name} · ${user.role}`}>
               <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">
@@ -196,7 +220,12 @@ export function AppShell() {
         </button>
       </motion.aside>
 
-      <Drawer open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} side="left" title="Navigation">
+      <Drawer
+        open={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        side="left"
+        title="Navigation"
+      >
         <SidebarContent collapsed={false} onNavigate={() => setMobileNavOpen(false)} />
       </Drawer>
 
@@ -244,7 +273,9 @@ export function AppShell() {
                   className="relative rounded-md p-2 text-text-secondary hover:bg-surface-elevated hover:text-text"
                 >
                   <BellIcon />
-                  {!notificationsSeen && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-critical" />}
+                  {!notificationsSeen && (
+                    <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-critical" />
+                  )}
                 </button>
               )}
             >
@@ -252,7 +283,8 @@ export function AppShell() {
                 <div className="px-4 py-6 text-center">
                   <p className="text-sm font-medium text-text">No notifications yet</p>
                   <p className="mt-1 text-xs text-muted">
-                    SentinelX doesn&apos;t have a live notification feed yet — check Alerts and Incidents directly.
+                    SentinelX doesn&apos;t have a live notification feed yet — check Alerts and
+                    Incidents directly.
                   </p>
                 </div>
               )}

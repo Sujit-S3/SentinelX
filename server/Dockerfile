@@ -26,13 +26,15 @@ RUN npm run prisma:generate -w server
 RUN npm run build -w server
 
 # A second, production-only install: keeps the runtime image free of
-# TypeScript/vitest/eslint/etc. rather than pruning after the fact.
+# TypeScript/vitest/eslint and `@prisma/client`'s `devOptional` Prisma CLI
+# peer/tooling tree (`prisma`, `@prisma/config`, `deepmerge-ts`, `effect`),
+# which are only needed in the `build` and `migrate` stages.
 FROM node:22-alpine AS prod-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/package.json
 COPY client/package.json client/package.json
-RUN npm ci --omit=dev --workspace=server
+RUN npm ci --omit=dev --omit=optional --workspace=server
 # Prisma's generated client + query engine live under node_modules/.prisma —
 # `prisma generate` needs the `prisma` CLI (a devDependency, correctly
 # absent from this production install), so the engine built in the `build`

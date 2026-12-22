@@ -16,8 +16,9 @@ export class DomainReputationDetector implements IDetectionRule {
   readonly interestedEventTypes = ['SUSPICIOUS_DOMAIN'] as const;
   readonly enabled = true;
 
-  constructor(private readonly provider: IDomainReputationProvider = getDomainReputationProvider()) {}
-
+  constructor(
+    private readonly provider: IDomainReputationProvider = getDomainReputationProvider(),
+  ) {}
 
   async evaluate(context: DetectionContext): Promise<DetectionOutcome> {
     const { event } = context;

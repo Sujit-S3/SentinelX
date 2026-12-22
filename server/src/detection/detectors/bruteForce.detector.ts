@@ -33,15 +33,12 @@ export class BruteForceLoginDetector implements IDetectionRule {
       since,
     );
     const accountFailureCount = event.userId
-      ? await securityEventRepository.countSince(
-          'LOGIN_FAILURE',
-          { userId: event.userId },
-          since,
-        )
+      ? await securityEventRepository.countSince('LOGIN_FAILURE', { userId: event.userId }, since)
       : 0;
 
     const ipThresholdCrossed = ipFailureCount >= ipThreshold;
-    const accountThresholdCrossed = event.userId !== null && accountFailureCount >= accountThreshold;
+    const accountThresholdCrossed =
+      event.userId !== null && accountFailureCount >= accountThreshold;
 
     if (!ipThresholdCrossed && !accountThresholdCrossed) {
       return { status: 'no_finding' };

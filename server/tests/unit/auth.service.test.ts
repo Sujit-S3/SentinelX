@@ -9,8 +9,7 @@ vi.mock('../../src/services/audit.service', async (importOriginal) => {
   return { ...actual, recordAuditLog: vi.fn().mockResolvedValue(undefined) };
 });
 vi.mock('../../src/services/securityEvent.service', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../../src/services/securityEvent.service')>();
+  const actual = await importOriginal<typeof import('../../src/services/securityEvent.service')>();
   return { ...actual, recordSecurityEvent: vi.fn().mockResolvedValue(undefined) };
 });
 
@@ -148,8 +147,8 @@ describe('register', () => {
 
   it('stores an Argon2id hash, never the plaintext password', async () => {
     vi.mocked(userRepository.findByEmail).mockResolvedValue(null);
-    vi.mocked(userRepository.create).mockImplementation(
-      async (data) => makeUser(data as Partial<User>),
+    vi.mocked(userRepository.create).mockImplementation(async (data) =>
+      makeUser(data as Partial<User>),
     );
 
     await authService.register(
@@ -370,7 +369,11 @@ describe('refresh', () => {
 
     vi.mocked(refreshTokenRepository.findById).mockImplementation(async (id) => {
       if (id === persisted.id) {
-        return makeRefreshTokenRow({ ...persisted, revokedAt: new Date(), replacedByTokenId: newId });
+        return makeRefreshTokenRow({
+          ...persisted,
+          revokedAt: new Date(),
+          replacedByTokenId: newId,
+        });
       }
       if (id === newId) {
         return makeRefreshTokenRow({ id: newId, userId: user.id, revokedAt: null });

@@ -67,7 +67,13 @@ error) — it always returns 200.
 Three fixed roles, `ADMIN` / `ANALYST` / `VIEWER`, assigned server-side
 only — there is no client-controlled role anywhere, including at
 registration (public registration always creates a `VIEWER`; `ADMIN`/
-`ANALYST` accounts must be provisioned out-of-band). Authorization is
+`ANALYST` accounts are provisioned out-of-band — for local/demo use,
+`npm run db:seed` (`server/prisma/seed.ts`) idempotently creates
+`admin@`/`analyst@`/`viewer@sentinelx.local` demo users plus 12 sample
+`LOGIN_FAILURE` events; passwords are overridable via `SEED_*_PASSWORD`
+env vars, the seed refuses `NODE_ENV=production` unless
+`SEED_ALLOW_PRODUCTION=true`, and demo credentials must be changed or
+removed before any real deployment). Authorization is
 enforced at the route layer (`requireRole`) and, for the few transitions
 that need finer-grained logic than a static role list (e.g. reopening a
 closed incident), in the service layer — never assumed from a frontend

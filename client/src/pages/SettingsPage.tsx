@@ -35,7 +35,8 @@ export function SettingsPage() {
             </div>
           )}
           <p className="mt-4 text-xs text-muted">
-            Profile details are managed by an administrator — there is no self-service edit endpoint yet.
+            Profile details are managed by an administrator — there is no self-service edit endpoint
+            yet.
           </p>
         </Card>
 
@@ -48,7 +49,9 @@ export function SettingsPage() {
               aria-checked={theme === 'light'}
               onClick={() => setTheme('light')}
               className={`flex flex-1 flex-col items-center gap-2 rounded-lg border p-4 transition-colors ${
-                theme === 'light' ? 'border-primary/50 bg-primary-soft' : 'border-border hover:border-border-strong'
+                theme === 'light'
+                  ? 'border-primary/50 bg-primary-soft'
+                  : 'border-border hover:border-border-strong'
               }`}
             >
               <SunIcon className="h-5 w-5 text-text" />
@@ -60,7 +63,9 @@ export function SettingsPage() {
               aria-checked={theme === 'dark'}
               onClick={() => setTheme('dark')}
               className={`flex flex-1 flex-col items-center gap-2 rounded-lg border p-4 transition-colors ${
-                theme === 'dark' ? 'border-primary/50 bg-primary-soft' : 'border-border hover:border-border-strong'
+                theme === 'dark'
+                  ? 'border-primary/50 bg-primary-soft'
+                  : 'border-border hover:border-border-strong'
               }`}
             >
               <MoonIcon className="h-5 w-5 text-text" />

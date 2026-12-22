@@ -31,8 +31,16 @@ const columns: DataTableColumn<Alert>[] = [
     ),
   },
   { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
-  { key: 'assignedTo', header: 'Assigned to', render: (row) => row.assignedTo?.name ?? <span className="text-muted">Unassigned</span> },
-  { key: 'createdAt', header: 'Created', render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span> },
+  {
+    key: 'assignedTo',
+    header: 'Assigned to',
+    render: (row) => row.assignedTo?.name ?? <span className="text-muted">Unassigned</span>,
+  },
+  {
+    key: 'createdAt',
+    header: 'Created',
+    render: (row) => <span className="text-text-secondary">{formatDateTime(row.createdAt)}</span>,
+  },
 ];
 
 export function AlertsPage() {
@@ -42,7 +50,12 @@ export function AlertsPage() {
   const [page, setPage] = useState(1);
   const hasFilters = !!(status || severity);
 
-  const query = useAlerts({ status: status || undefined, severity: severity || undefined, page, limit: 50 });
+  const query = useAlerts({
+    status: status || undefined,
+    severity: severity || undefined,
+    page,
+    limit: 50,
+  });
 
   function resetFilters() {
     setStatus('');
@@ -52,7 +65,10 @@ export function AlertsPage() {
 
   return (
     <div>
-      <PageHeader title="Alerts" description="Detected security conditions requiring analyst triage." />
+      <PageHeader
+        title="Alerts"
+        description="Detected security conditions requiring analyst triage."
+      />
 
       <Card className="mb-4 flex flex-wrap items-end gap-3 p-4">
         <div role="group" aria-label="Status filter" className="flex flex-wrap gap-1.5">
@@ -64,7 +80,9 @@ export function AlertsPage() {
               setPage(1);
             }}
             className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-              status === '' ? 'border-primary/40 bg-primary-soft text-primary' : 'border-border-strong text-text-secondary hover:text-text'
+              status === ''
+                ? 'border-primary/40 bg-primary-soft text-primary'
+                : 'border-border-strong text-text-secondary hover:text-text'
             }`}
           >
             All
@@ -79,7 +97,9 @@ export function AlertsPage() {
                 setPage(1);
               }}
               className={`rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
-                status === s ? 'border-primary/40 bg-primary-soft text-primary' : 'border-border-strong text-text-secondary hover:text-text'
+                status === s
+                  ? 'border-primary/40 bg-primary-soft text-primary'
+                  : 'border-border-strong text-text-secondary hover:text-text'
               }`}
             >
               {s.replace('_', ' ').toLowerCase()}
@@ -118,7 +138,9 @@ export function AlertsPage() {
           onRetry={() => void query.refetch()}
           skeleton={<TableSkeleton columns={4} />}
           isEmpty={(d) => d.alerts.length === 0}
-          emptyMessage={hasFilters ? 'Nothing matched the selected filters.' : 'No alerts detected — all clear.'}
+          emptyMessage={
+            hasFilters ? 'Nothing matched the selected filters.' : 'No alerts detected — all clear.'
+          }
         >
           {(result) => (
             <>

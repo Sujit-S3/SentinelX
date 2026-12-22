@@ -19,9 +19,8 @@ import { z } from 'zod';
  * date-range validator in this codebase (securityEvent/alert/incident/
  * auditLog), none of which share one either.
  */
-const dateTimeSchema = z
-  .string()
-  .datetime({ offset: true, message: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
+const dateTimeSchema = z.iso
+  .datetime({ offset: true, error: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
   .transform((value) => new Date(value));
 
 const dateRangeShape = {
@@ -31,10 +30,13 @@ const dateRangeShape = {
 
 export const dashboardRangeQuerySchema = z.object(dateRangeShape).strict();
 export const dashboardRangeSchema = z.object({
-  query: dashboardRangeQuerySchema.refine((q) => !q.startDate || !q.endDate || q.startDate <= q.endDate, {
-    message: 'startDate must not be after endDate',
-    path: ['startDate'],
-  }),
+  query: dashboardRangeQuerySchema.refine(
+    (q) => !q.startDate || !q.endDate || q.startDate <= q.endDate,
+    {
+      message: 'startDate must not be after endDate',
+      path: ['startDate'],
+    },
+  ),
 });
 
 export const DASHBOARD_INTERVALS = ['hour', 'day'] as const;
@@ -75,8 +77,11 @@ export const topSourcesQuerySchema = z
   })
   .strict();
 export const topSourcesSchema = z.object({
-  query: topSourcesQuerySchema.refine((q) => !q.startDate || !q.endDate || q.startDate <= q.endDate, {
-    message: 'startDate must not be after endDate',
-    path: ['startDate'],
-  }),
+  query: topSourcesQuerySchema.refine(
+    (q) => !q.startDate || !q.endDate || q.startDate <= q.endDate,
+    {
+      message: 'startDate must not be after endDate',
+      path: ['startDate'],
+    },
+  ),
 });

@@ -17,18 +17,40 @@ import { RoleRoute } from './RoleRoute';
  * first load either way; everything behind the authenticated shell loads
  * on demand instead.
  */
-const DashboardPage = lazy(() => import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
-const EventsPage = lazy(() => import('../pages/EventsPage').then((m) => ({ default: m.EventsPage })));
-const EventDetailPage = lazy(() => import('../pages/EventDetailPage').then((m) => ({ default: m.EventDetailPage })));
-const AlertsPage = lazy(() => import('../pages/AlertsPage').then((m) => ({ default: m.AlertsPage })));
-const AlertDetailPage = lazy(() => import('../pages/AlertDetailPage').then((m) => ({ default: m.AlertDetailPage })));
-const IncidentsPage = lazy(() => import('../pages/IncidentsPage').then((m) => ({ default: m.IncidentsPage })));
-const IncidentDetailPage = lazy(() => import('../pages/IncidentDetailPage').then((m) => ({ default: m.IncidentDetailPage })));
-const AuditLogsPage = lazy(() => import('../pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })));
+const DashboardPage = lazy(() =>
+  import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const EventsPage = lazy(() =>
+  import('../pages/EventsPage').then((m) => ({ default: m.EventsPage })),
+);
+const EventDetailPage = lazy(() =>
+  import('../pages/EventDetailPage').then((m) => ({ default: m.EventDetailPage })),
+);
+const AlertsPage = lazy(() =>
+  import('../pages/AlertsPage').then((m) => ({ default: m.AlertsPage })),
+);
+const AlertDetailPage = lazy(() =>
+  import('../pages/AlertDetailPage').then((m) => ({ default: m.AlertDetailPage })),
+);
+const IncidentsPage = lazy(() =>
+  import('../pages/IncidentsPage').then((m) => ({ default: m.IncidentsPage })),
+);
+const IncidentDetailPage = lazy(() =>
+  import('../pages/IncidentDetailPage').then((m) => ({ default: m.IncidentDetailPage })),
+);
+const AuditLogsPage = lazy(() =>
+  import('../pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })),
+);
 const UsersPage = lazy(() => import('../pages/UsersPage').then((m) => ({ default: m.UsersPage })));
-const UserDetailPage = lazy(() => import('../pages/UserDetailPage').then((m) => ({ default: m.UserDetailPage })));
-const SettingsPage = lazy(() => import('../pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
-const SupportPage = lazy(() => import('../pages/SupportPage').then((m) => ({ default: m.SupportPage })));
+const UserDetailPage = lazy(() =>
+  import('../pages/UserDetailPage').then((m) => ({ default: m.UserDetailPage })),
+);
+const SettingsPage = lazy(() =>
+  import('../pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+);
+const SupportPage = lazy(() =>
+  import('../pages/SupportPage').then((m) => ({ default: m.SupportPage })),
+);
 
 function lazyPage(element: ReactElement) {
   return <Suspense fallback={<LoadingState label="Loading page…" />}>{element}</Suspense>;

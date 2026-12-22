@@ -30,9 +30,15 @@ function describe(error: unknown): { title: string; detail: string } {
           : 'Please wait a moment before trying again.',
       };
     case 503:
-      return { title: 'Service temporarily unavailable', detail: 'A backend dependency is unreachable. Try again shortly.' };
+      return {
+        title: 'Service temporarily unavailable',
+        detail: 'A backend dependency is unreachable. Try again shortly.',
+      };
     default:
-      return { title: 'Server error', detail: 'Something went wrong on our end. Please try again.' };
+      return {
+        title: 'Server error',
+        detail: 'Something went wrong on our end. Please try again.',
+      };
   }
 }
 
@@ -49,7 +55,10 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   const requestId = error instanceof ApiError ? error.requestId : undefined;
 
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-high/25 bg-high-soft px-6 py-10 text-center">
+    <div
+      role="alert"
+      className="flex flex-col items-center gap-3 rounded-xl border border-high/25 bg-high-soft px-6 py-10 text-center"
+    >
       <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-high/15 text-high">
         <AlertIcon className="h-5 w-5" />
       </span>

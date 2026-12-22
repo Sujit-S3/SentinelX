@@ -139,6 +139,7 @@ SentinelX/
 | `npm run build` | Production build, both workspaces |
 | `npm run format` / `format:check` | Prettier |
 | `npm run docker:up` / `docker:down` | Start/stop Postgres + Redis |
+| `npm run db:seed` | Seed demo users (admin/analyst/viewer `@sentinelx.local`) + 12 sample `LOGIN_FAILURE` events; refuses production unless `SEED_ALLOW_PRODUCTION=true` — change/remove demo credentials before real use |
 
 ## Testing philosophy
 

@@ -35,7 +35,13 @@ interface Action {
  * no such backend search-everything endpoint exists (see docs — real
  * per-resource filtering lives on each list page instead).
  */
-export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -56,19 +62,67 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 
   const actions = useMemo<Action[]>(() => {
     const nav: Action[] = [
-      { id: 'dashboard', label: 'Go to Dashboard', group: 'Navigate', icon: GridIcon, run: () => navigate('/dashboard') },
-      { id: 'events', label: 'Go to Security Events', group: 'Navigate', icon: ShieldIcon, run: () => navigate('/events') },
-      { id: 'alerts', label: 'Go to Alerts', group: 'Navigate', icon: BellIcon, run: () => navigate('/alerts') },
-      { id: 'incidents', label: 'Go to Incidents', group: 'Navigate', icon: ActivityIcon, run: () => navigate('/incidents') },
+      {
+        id: 'dashboard',
+        label: 'Go to Dashboard',
+        group: 'Navigate',
+        icon: GridIcon,
+        run: () => navigate('/dashboard'),
+      },
+      {
+        id: 'events',
+        label: 'Go to Security Events',
+        group: 'Navigate',
+        icon: ShieldIcon,
+        run: () => navigate('/events'),
+      },
+      {
+        id: 'alerts',
+        label: 'Go to Alerts',
+        group: 'Navigate',
+        icon: BellIcon,
+        run: () => navigate('/alerts'),
+      },
+      {
+        id: 'incidents',
+        label: 'Go to Incidents',
+        group: 'Navigate',
+        icon: ActivityIcon,
+        run: () => navigate('/incidents'),
+      },
     ];
     if (canViewAuditLogs(user?.role)) {
-      nav.push({ id: 'audit', label: 'Go to Audit Logs', group: 'Navigate', icon: ClipboardIcon, run: () => navigate('/audit-logs') });
+      nav.push({
+        id: 'audit',
+        label: 'Go to Audit Logs',
+        group: 'Navigate',
+        icon: ClipboardIcon,
+        run: () => navigate('/audit-logs'),
+      });
     }
     if (canViewUsers(user?.role)) {
-      nav.push({ id: 'users', label: 'Go to Users', group: 'Navigate', icon: UsersIcon, run: () => navigate('/users') });
+      nav.push({
+        id: 'users',
+        label: 'Go to Users',
+        group: 'Navigate',
+        icon: UsersIcon,
+        run: () => navigate('/users'),
+      });
     }
-    nav.push({ id: 'settings', label: 'Go to Settings', group: 'Navigate', icon: SettingsIcon, run: () => navigate('/settings') });
-    nav.push({ id: 'support', label: 'Go to Support', group: 'Navigate', icon: SupportIcon, run: () => navigate('/support') });
+    nav.push({
+      id: 'settings',
+      label: 'Go to Settings',
+      group: 'Navigate',
+      icon: SettingsIcon,
+      run: () => navigate('/settings'),
+    });
+    nav.push({
+      id: 'support',
+      label: 'Go to Support',
+      group: 'Navigate',
+      icon: SupportIcon,
+      run: () => navigate('/support'),
+    });
 
     const actionItems: Action[] = [
       {
@@ -79,7 +133,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         run: toggleTheme,
         keywords: 'theme appearance dark light',
       },
-      { id: 'logout', label: 'Log out', group: 'Actions', icon: LogoutIcon, run: () => void logout(), keywords: 'sign out' },
+      {
+        id: 'logout',
+        label: 'Log out',
+        group: 'Actions',
+        icon: LogoutIcon,
+        run: () => void logout(),
+        keywords: 'sign out',
+      },
     ];
 
     return [...nav, ...actionItems];
@@ -117,11 +178,18 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                   placeholder="Search actions and pages…"
                   className="w-full bg-transparent py-3.5 text-sm text-text outline-none placeholder:text-muted"
                 />
-                <kbd className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted">ESC</kbd>
+                <kbd className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted">
+                  ESC
+                </kbd>
               </div>
               <Command.List className="max-h-80 overflow-y-auto p-2">
-                <Command.Empty className="px-3 py-8 text-center text-sm text-muted">No matching actions.</Command.Empty>
-                <Command.Group heading="Navigate" className="px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted [&_[cmdk-group-items]]:mt-1">
+                <Command.Empty className="px-3 py-8 text-center text-sm text-muted">
+                  No matching actions.
+                </Command.Empty>
+                <Command.Group
+                  heading="Navigate"
+                  className="px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted [&_[cmdk-group-items]]:mt-1"
+                >
                   {actions
                     .filter((a) => a.group === 'Navigate')
                     .map((action) => (
@@ -136,7 +204,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                       </Command.Item>
                     ))}
                 </Command.Group>
-                <Command.Group heading="Actions" className="px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted [&_[cmdk-group-items]]:mt-1">
+                <Command.Group
+                  heading="Actions"
+                  className="px-2 py-1 text-xs font-medium uppercase tracking-wide text-muted [&_[cmdk-group-items]]:mt-1"
+                >
                   {actions
                     .filter((a) => a.group === 'Actions')
                     .map((action) => (

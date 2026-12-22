@@ -13,7 +13,10 @@ describe('password.service', () => {
   });
 
   it('produces a different hash each time (random salt) for the same password', async () => {
-    const [h1, h2] = await Promise.all([hashPassword('same-password'), hashPassword('same-password')]);
+    const [h1, h2] = await Promise.all([
+      hashPassword('same-password'),
+      hashPassword('same-password'),
+    ]);
     expect(h1).not.toBe(h2);
   });
 

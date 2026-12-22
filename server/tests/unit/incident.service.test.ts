@@ -123,7 +123,9 @@ describe('isLegalIncidentTransition (Phase 6 state machine)', () => {
 describe('createIncident', () => {
   it('creates an incident with the actor as creator and audits it', async () => {
     vi.mocked(incidentRepository.create).mockResolvedValue(makeIncident());
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
 
     const result = await createIncident(
       { title: 'Manual incident', description: 'desc', severity: 'MEDIUM' },
@@ -273,9 +275,13 @@ describe('changeIncidentStatus', () => {
   });
 
   it('stamps resolvedAt when entering RESOLVED', async () => {
-    vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident({ status: 'INVESTIGATING' }));
+    vi.mocked(incidentRepository.findById).mockResolvedValue(
+      makeIncident({ status: 'INVESTIGATING' }),
+    );
     vi.mocked(incidentRepository.updateStatusConditional).mockResolvedValue(1);
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     await changeIncidentStatus('incident-1', 'RESOLVED', analystActor, context);
     const call = vi.mocked(incidentRepository.updateStatusConditional).mock.calls[0];
     expect(call?.[3]).toBeInstanceOf(Date);
@@ -284,7 +290,9 @@ describe('changeIncidentStatus', () => {
   it('clears resolvedAt when leaving RESOLVED', async () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident({ status: 'RESOLVED' }));
     vi.mocked(incidentRepository.updateStatusConditional).mockResolvedValue(1);
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     await changeIncidentStatus('incident-1', 'INVESTIGATING', analystActor, context);
     const call = vi.mocked(incidentRepository.updateStatusConditional).mock.calls[0];
     expect(call?.[3]).toBeNull();
@@ -293,7 +301,9 @@ describe('changeIncidentStatus', () => {
   it('leaves resolvedAt untouched for a transition unrelated to RESOLVED', async () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident({ status: 'OPEN' }));
     vi.mocked(incidentRepository.updateStatusConditional).mockResolvedValue(1);
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     await changeIncidentStatus('incident-1', 'INVESTIGATING', analystActor, context);
     const call = vi.mocked(incidentRepository.updateStatusConditional).mock.calls[0];
     expect(call?.[3]).toBeUndefined();
@@ -303,9 +313,13 @@ describe('changeIncidentStatus', () => {
 describe('assignIncident', () => {
   it('assigns to an active ANALYST', async () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident());
-    vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST', isActive: true }));
+    vi.mocked(userRepository.findById).mockResolvedValue(
+      makeUser({ role: 'ANALYST', isActive: true }),
+    );
     vi.mocked(incidentRepository.updateAssignee).mockResolvedValue(makeIncident());
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
 
     await assignIncident('incident-1', 'user-1', analystActor, context);
     expect(incidentRepository.updateAssignee).toHaveBeenCalledWith('incident-1', 'user-1');
@@ -316,33 +330,41 @@ describe('assignIncident', () => {
 
   it('rejects assignment to a VIEWER', async () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident());
-    vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'VIEWER', isActive: true }));
-    await expect(assignIncident('incident-1', 'user-1', analystActor, context)).rejects.toBeInstanceOf(
-      ValidationError,
+    vi.mocked(userRepository.findById).mockResolvedValue(
+      makeUser({ role: 'VIEWER', isActive: true }),
     );
+    await expect(
+      assignIncident('incident-1', 'user-1', analystActor, context),
+    ).rejects.toBeInstanceOf(ValidationError);
     expect(incidentRepository.updateAssignee).not.toHaveBeenCalled();
   });
 
   it('rejects assignment to a nonexistent user', async () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident());
     vi.mocked(userRepository.findById).mockResolvedValue(null);
-    await expect(assignIncident('incident-1', 'ghost', analystActor, context)).rejects.toBeInstanceOf(
-      ValidationError,
-    );
+    await expect(
+      assignIncident('incident-1', 'ghost', analystActor, context),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 
   it('rejects assignment to an inactive user', async () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident());
-    vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST', isActive: false }));
-    await expect(assignIncident('incident-1', 'user-1', analystActor, context)).rejects.toBeInstanceOf(
-      ValidationError,
+    vi.mocked(userRepository.findById).mockResolvedValue(
+      makeUser({ role: 'ANALYST', isActive: false }),
     );
+    await expect(
+      assignIncident('incident-1', 'user-1', analystActor, context),
+    ).rejects.toBeInstanceOf(ValidationError);
   });
 
   it('unassigns when userId is null, auditing INCIDENT_UNASSIGNED', async () => {
-    vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident({ assignedToId: 'old-user' }));
+    vi.mocked(incidentRepository.findById).mockResolvedValue(
+      makeIncident({ assignedToId: 'old-user' }),
+    );
     vi.mocked(incidentRepository.updateAssignee).mockResolvedValue(makeIncident());
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
 
     await assignIncident('incident-1', null, analystActor, context);
     expect(userRepository.findById).not.toHaveBeenCalled();
@@ -397,9 +419,9 @@ describe('addIncidentNote', () => {
 
   it('throws NotFoundError for a missing incident', async () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(null);
-    await expect(addIncidentNote('missing', 'content', analystActor, context)).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(
+      addIncidentNote('missing', 'content', analystActor, context),
+    ).rejects.toBeInstanceOf(NotFoundError);
     expect(incidentNoteRepository.create).not.toHaveBeenCalled();
   });
 });

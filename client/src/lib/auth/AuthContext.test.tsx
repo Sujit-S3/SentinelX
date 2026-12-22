@@ -19,7 +19,9 @@ function TestConsumer() {
           // Every real caller (LoginPage) catches this — replicate that
           // here so a rejected login surfaces as test-visible state, not
           // an unhandled rejection the test runner flags separately.
-          login({ email: 'analyst@example.com', password: 'password123456' }).catch(() => undefined);
+          login({ email: 'analyst@example.com', password: 'password123456' }).catch(
+            () => undefined,
+          );
         }}
       >
         Log in
@@ -97,12 +99,17 @@ describe('AuthProvider — login', () => {
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('authenticated'));
     expect(screen.getByTestId('user').textContent).toBe('Ada Analyst (ANALYST)');
     expect(getAccessToken()).toBe('new-token');
-    expect(authApi.login).toHaveBeenCalledWith({ email: 'analyst@example.com', password: 'password123456' });
+    expect(authApi.login).toHaveBeenCalledWith({
+      email: 'analyst@example.com',
+      password: 'password123456',
+    });
   });
 
   it('on failure, leaves the session unauthenticated and never sets an access token', async () => {
     const { ApiError } = await import('../api/errors');
-    vi.mocked(authApi.login).mockRejectedValue(new ApiError('Invalid email or password', { status: 401, code: 'AUTHENTICATION_ERROR' }));
+    vi.mocked(authApi.login).mockRejectedValue(
+      new ApiError('Invalid email or password', { status: 401, code: 'AUTHENTICATION_ERROR' }),
+    );
     const user = userEvent.setup();
 
     render(
@@ -129,7 +136,9 @@ describe('AuthProvider — logout', () => {
     const { ApiError } = await import('../api/errors');
     vi.mocked(authApi.refresh).mockResolvedValue({ accessToken: 'restored-token' });
     vi.mocked(authApi.getCurrentUser).mockResolvedValue(SAFE_USER);
-    vi.mocked(authApi.logout).mockRejectedValue(new ApiError('Network error', { code: 'NETWORK_ERROR' }));
+    vi.mocked(authApi.logout).mockRejectedValue(
+      new ApiError('Network error', { code: 'NETWORK_ERROR' }),
+    );
     const user = userEvent.setup();
 
     render(

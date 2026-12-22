@@ -23,19 +23,19 @@ describe('classifySeverity', () => {
       );
     });
     it('exactly 10 -> HIGH', () => {
-      expect(classifySeverity(makeFinding(RULE_IDS.BRUTE_FORCE_LOGIN, { ipFailureCount: 10 }))).toBe(
-        'HIGH',
-      );
+      expect(
+        classifySeverity(makeFinding(RULE_IDS.BRUTE_FORCE_LOGIN, { ipFailureCount: 10 })),
+      ).toBe('HIGH');
     });
     it('just below 20 -> HIGH', () => {
-      expect(classifySeverity(makeFinding(RULE_IDS.BRUTE_FORCE_LOGIN, { ipFailureCount: 19 }))).toBe(
-        'HIGH',
-      );
+      expect(
+        classifySeverity(makeFinding(RULE_IDS.BRUTE_FORCE_LOGIN, { ipFailureCount: 19 })),
+      ).toBe('HIGH');
     });
     it('exactly 20 -> CRITICAL', () => {
-      expect(classifySeverity(makeFinding(RULE_IDS.BRUTE_FORCE_LOGIN, { ipFailureCount: 20 }))).toBe(
-        'CRITICAL',
-      );
+      expect(
+        classifySeverity(makeFinding(RULE_IDS.BRUTE_FORCE_LOGIN, { ipFailureCount: 20 })),
+      ).toBe('CRITICAL');
     });
     it('uses the larger of ipFailureCount/accountFailureCount', () => {
       expect(
@@ -138,10 +138,14 @@ describe('classifySeverity', () => {
       );
     });
     it('zScore exactly 6 -> HIGH', () => {
-      expect(classifySeverity(makeFinding(RULE_IDS.ANOMALOUS_ACTIVITY, { zScore: 6 }))).toBe('HIGH');
+      expect(classifySeverity(makeFinding(RULE_IDS.ANOMALOUS_ACTIVITY, { zScore: 6 }))).toBe(
+        'HIGH',
+      );
     });
     it('a large negative zScore (magnitude >= 6) -> HIGH', () => {
-      expect(classifySeverity(makeFinding(RULE_IDS.ANOMALOUS_ACTIVITY, { zScore: -7 }))).toBe('HIGH');
+      expect(classifySeverity(makeFinding(RULE_IDS.ANOMALOUS_ACTIVITY, { zScore: -7 }))).toBe(
+        'HIGH',
+      );
     });
   });
 

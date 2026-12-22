@@ -61,8 +61,7 @@ export class AnomalyDetector implements IDetectionRule {
     }
 
     const mean = priorCounts.reduce((sum, c) => sum + c, 0) / priorCounts.length;
-    const variance =
-      priorCounts.reduce((sum, c) => sum + (c - mean) ** 2, 0) / priorCounts.length;
+    const variance = priorCounts.reduce((sum, c) => sum + (c - mean) ** 2, 0) / priorCounts.length;
     const stddev = Math.sqrt(variance);
     const currentCount = counts.get(currentBucket) ?? 0;
 

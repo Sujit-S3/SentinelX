@@ -1,4 +1,8 @@
-import { extendZodWithOpenApi, OpenApiGeneratorV3, OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
+import {
+  extendZodWithOpenApi,
+  OpenApiGeneratorV3,
+  OpenAPIRegistry,
+} from '@asteasolutions/zod-to-openapi';
 import { AlertSeverity, AlertStatus, IncidentStatus, Role } from '@prisma/client';
 import { z } from 'zod';
 import {
@@ -64,7 +68,7 @@ const errorEnvelopeSchema = registry.register(
     error: z.object({
       code: z.string().openapi({ example: 'VALIDATION_ERROR' }),
       message: z.string(),
-      requestId: z.string().uuid().optional(),
+      requestId: z.uuid().optional(),
     }),
   }),
 );
@@ -97,15 +101,19 @@ const commonErrorResponses = {
 
 const userSchema = registry.register(
   'User',
-  z.object({
-    id: z.string().uuid(),
-    email: z.string(),
-    name: z.string(),
-    role: z.nativeEnum(Role),
-    isActive: z.boolean(),
-    createdAt: z.string().datetime(),
-    lastLoginAt: z.string().datetime().nullable(),
-  }).openapi({ description: 'Never includes passwordHash — the only shape a User is ever returned in.' }),
+  z
+    .object({
+      id: z.uuid(),
+      email: z.string(),
+      name: z.string(),
+      role: z.enum(Role),
+      isActive: z.boolean(),
+      createdAt: z.iso.datetime(),
+      lastLoginAt: z.iso.datetime().nullable(),
+    })
+    .openapi({
+      description: 'Never includes passwordHash — the only shape a User is ever returned in.',
+    }),
 );
 
 const authTag = 'Auth';
@@ -130,7 +138,9 @@ registry.registerPath({
         },
       },
     },
-    400: errorResponse('Invalid email, password under 12 or over 128 characters, missing name, or an unknown field.'),
+    400: errorResponse(
+      'Invalid email, password under 12 or over 128 characters, missing name, or an unknown field.',
+    ),
     409: errorResponse('An account with this email already exists.'),
     429: errorResponse('Too many registration attempts from this IP.'),
     500: commonErrorResponses[500],
@@ -144,10 +154,10 @@ registry.registerPath({
   description:
     'Public, no authentication required to call it. Always returns the same generic ' +
     '"Invalid email or password" message and (as close to) the same latency whether the ' +
-    'account doesn\'t exist, the password is wrong, or the account is locked/inactive — a ' +
-    'dummy Argon2 verification runs on every rejection path specifically so timing can\'t leak ' +
+    "account doesn't exist, the password is wrong, or the account is locked/inactive — a " +
+    "dummy Argon2 verification runs on every rejection path specifically so timing can't leak " +
     'which case occurred. Rate-limited by source IP *and* by the submitted email independently ' +
-    '(varying only one doesn\'t bypass the other). On success, the access token is returned in ' +
+    "(varying only one doesn't bypass the other). On success, the access token is returned in " +
     'the JSON body and the refresh token is set as an httpOnly/sameSite=strict cookie scoped to ' +
     '/api/auth/refresh — never in the JSON response.',
   tags: [authTag],
@@ -165,7 +175,9 @@ registry.registerPath({
       },
     },
     400: errorResponse('Missing email/password or an unknown field.'),
-    401: errorResponse('Invalid email or password — deliberately generic; never reveals which is wrong or why.'),
+    401: errorResponse(
+      'Invalid email or password — deliberately generic; never reveals which is wrong or why.',
+    ),
     429: errorResponse('Too many attempts for this source IP or this email address.'),
     500: commonErrorResponses[500],
   },
@@ -178,7 +190,7 @@ registry.registerPath({
   description:
     'Authenticated via the httpOnly refresh cookie only — no bearer token, no request body. ' +
     'The presented refresh token is single-use: a successful call revokes it and issues a new ' +
-    'rotated pair (both returned the same way login\'s are). Presenting a token that was already ' +
+    "rotated pair (both returned the same way login's are). Presenting a token that was already " +
     'rotated away is treated as reuse/compromise of that session chain: the entire chain is ' +
     'revoked and a security event is raised, not just rejected. Rate-limited by source IP.',
   tags: [authTag],
@@ -188,11 +200,16 @@ registry.registerPath({
       description: 'New token pair issued.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ accessToken: z.string() }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ accessToken: z.string() }),
+          }),
         },
       },
     },
-    401: errorResponse('Missing, invalid, expired, already-used, or already-rotated-away refresh token — always the same generic message.'),
+    401: errorResponse(
+      'Missing, invalid, expired, already-used, or already-rotated-away refresh token — always the same generic message.',
+    ),
     429: errorResponse('Too many refresh attempts from this IP.'),
     500: commonErrorResponses[500],
   },
@@ -253,7 +270,7 @@ registry.registerPath({
   request: { query: listUsersSchema.shape.query },
   responses: {
     200: {
-      description: 'Users, in the database\'s default order.',
+      description: "Users, in the database's default order.",
       content: {
         'application/json': {
           schema: z.object({
@@ -304,21 +321,23 @@ registry.registerPath({
 const securityEventSchema = registry.register(
   'SecurityEvent',
   z.object({
-    id: z.string().uuid(),
+    id: z.uuid(),
     type: createEventBodySchema.shape.type,
-    severity: z
-      .nativeEnum(AlertSeverity)
-      .openapi({ description: 'Authoritative classification. Set only by trusted internal callers — never influenced by this API\'s request body.' }),
-    sourceReportedSeverity: createEventBodySchema.shape.sourceReportedSeverity
-      .nullable()
-      .openapi({ description: 'Provisional, non-authoritative: what the ingesting caller optionally claimed. Never used as the real severity.' }),
+    severity: z.enum(AlertSeverity).openapi({
+      description:
+        "Authoritative classification. Set only by trusted internal callers — never influenced by this API's request body.",
+    }),
+    sourceReportedSeverity: createEventBodySchema.shape.sourceReportedSeverity.nullable().openapi({
+      description:
+        'Provisional, non-authoritative: what the ingesting caller optionally claimed. Never used as the real severity.',
+    }),
     sourceIp: z.string(),
-    userId: z.string().uuid().nullable(),
+    userId: z.uuid().nullable(),
     metadata: z.record(z.string(), z.unknown()),
     userAgent: z.string().nullable(),
     geoCountry: z.string().nullable(),
     geoCity: z.string().nullable(),
-    createdAt: z.string().datetime(),
+    createdAt: z.iso.datetime(),
   }),
 );
 
@@ -327,13 +346,13 @@ registry.registerPath({
   path: '/api/events',
   summary: 'Ingest a security event',
   description:
-    'Authenticated ADMIN/ANALYST clients only (see docs/architecture.md\'s authorization ' +
+    "Authenticated ADMIN/ANALYST clients only (see docs/architecture.md's authorization " +
     'matrix). userId, if supplied, names who the event is *about*, not the caller — it is ' +
-    'verified to reference a real user. sourceIp, if omitted, falls back to the request\'s ' +
+    "verified to reference a real user. sourceIp, if omitted, falls back to the request's " +
     'own address. Rate-limited per source IP, independently of login-failure tracking. ' +
-    'The created event\'s authoritative `severity` is always LOW (unclassified) — this ' +
+    "The created event's authoritative `severity` is always LOW (unclassified) — this " +
     'endpoint cannot set it, regardless of caller role. `sourceReportedSeverity`, if ' +
-    'supplied, is stored as the caller\'s provisional, non-authoritative claim only; see ' +
+    "supplied, is stored as the caller's provisional, non-authoritative claim only; see " +
     'docs/architecture.md\'s "Security Event Severity Trust Model".',
   tags: ['Security Events'],
   security: [{ bearerAuth: [] }],
@@ -345,11 +364,16 @@ registry.registerPath({
       description: 'Event created.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ event: securityEventSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ event: securityEventSchema }),
+          }),
         },
       },
     },
-    400: errorResponse('Validation error (invalid enum, malformed sourceIp/userId, oversized or forbidden metadata, or an unknown field).'),
+    400: errorResponse(
+      'Validation error (invalid enum, malformed sourceIp/userId, oversized or forbidden metadata, or an unknown field).',
+    ),
     ...commonErrorResponses,
   },
 });
@@ -406,7 +430,10 @@ registry.registerPath({
       description: 'The event.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ event: securityEventSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ event: securityEventSchema }),
+          }),
         },
       },
     },
@@ -422,7 +449,7 @@ registry.registerPath({
 
 const personSummarySchema = registry.register(
   'PersonSummary',
-  z.object({ id: z.string().uuid(), name: z.string(), email: z.string() }).openapi({
+  z.object({ id: z.uuid(), name: z.string(), email: z.string() }).openapi({
     description: 'A minimal, safe reference to a User — never role, isActive, or any other field.',
   }),
 );
@@ -430,17 +457,17 @@ const personSummarySchema = registry.register(
 const alertSchema = registry.register(
   'Alert',
   z.object({
-    id: z.string().uuid(),
+    id: z.uuid(),
     title: z.string(),
     description: z.string(),
-    severity: z.nativeEnum(AlertSeverity),
-    status: z.nativeEnum(AlertStatus),
+    severity: z.enum(AlertSeverity),
+    status: z.enum(AlertStatus),
     ruleId: z.string(),
     sourceIp: z.string().nullable(),
     assignedTo: personSummarySchema.nullable(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
-    resolvedAt: z.string().datetime().nullable(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+    resolvedAt: z.iso.datetime().nullable(),
   }),
 );
 
@@ -448,11 +475,12 @@ const alertDetailSchema = registry.register(
   'AlertDetail',
   alertSchema.extend({
     metadata: z.record(z.string(), z.unknown()).openapi({
-      description: 'Structured, detector-specific evidence — see docs/architecture.md\'s Detection Engine Architecture.',
+      description:
+        "Structured, detector-specific evidence — see docs/architecture.md's Detection Engine Architecture.",
     }),
     events: z.array(securityEventSchema),
     incident: z
-      .object({ id: z.string().uuid(), title: z.string(), status: z.nativeEnum(IncidentStatus) })
+      .object({ id: z.uuid(), title: z.string(), status: z.enum(IncidentStatus) })
       .nullable(),
   }),
 );
@@ -460,27 +488,27 @@ const alertDetailSchema = registry.register(
 const incidentSchema = registry.register(
   'Incident',
   z.object({
-    id: z.string().uuid(),
+    id: z.uuid(),
     title: z.string(),
     description: z.string(),
-    severity: z.nativeEnum(AlertSeverity),
-    status: z.nativeEnum(IncidentStatus),
+    severity: z.enum(AlertSeverity),
+    status: z.enum(IncidentStatus),
     createdBy: personSummarySchema,
     assignedTo: personSummarySchema.nullable(),
-    createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
-    resolvedAt: z.string().datetime().nullable(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+    resolvedAt: z.iso.datetime().nullable(),
   }),
 );
 
 const incidentNoteSchema = registry.register(
   'IncidentNote',
   z.object({
-    id: z.string().uuid(),
-    incidentId: z.string().uuid(),
+    id: z.uuid(),
+    incidentId: z.uuid(),
     author: personSummarySchema,
     content: z.string(),
-    createdAt: z.string().datetime(),
+    createdAt: z.iso.datetime(),
   }),
 );
 
@@ -489,21 +517,23 @@ const incidentDetailSchema = registry.register(
   incidentSchema.extend({
     alerts: z.array(
       z.object({
-        id: z.string().uuid(),
+        id: z.uuid(),
         title: z.string(),
-        severity: z.nativeEnum(AlertSeverity),
-        status: z.nativeEnum(AlertStatus),
+        severity: z.enum(AlertSeverity),
+        status: z.enum(AlertStatus),
         ruleId: z.string(),
-        createdAt: z.string().datetime(),
+        createdAt: z.iso.datetime(),
         events: z.array(securityEventSchema),
       }),
     ),
-    notes: z.array(incidentNoteSchema).openapi({ description: 'Oldest first — a chronological investigation timeline.' }),
+    notes: z
+      .array(incidentNoteSchema)
+      .openapi({ description: 'Oldest first — a chronological investigation timeline.' }),
   }),
 );
 
 const transitionErrorResponse = errorResponse(
-  'The requested status is not a legal transition from the resource\'s current status (INVALID_STATE_TRANSITION), or it was changed by another request in the meantime (CONFLICT).',
+  "The requested status is not a legal transition from the resource's current status (INVALID_STATE_TRANSITION), or it was changed by another request in the meantime (CONFLICT).",
 );
 
 const alertsTag = 'Alerts';
@@ -558,7 +588,10 @@ registry.registerPath({
       description: 'The alert.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ alert: alertDetailSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ alert: alertDetailSchema }),
+          }),
         },
       },
     },
@@ -571,7 +604,7 @@ registry.registerPath({
 registry.registerPath({
   method: 'patch',
   path: '/api/alerts/{id}/status',
-  summary: 'Change an alert\'s status',
+  summary: "Change an alert's status",
   description:
     'ADMIN or ANALYST only. Legal transitions: OPEN <-> ACKNOWLEDGED, OPEN/ACKNOWLEDGED -> ' +
     'RESOLVED or FALSE_POSITIVE. RESOLVED and FALSE_POSITIVE are terminal. Concurrency-safe: a ' +
@@ -647,7 +680,7 @@ registry.registerPath({
         'application/json': {
           schema: z.object({
             success: z.literal(true),
-            data: z.object({ incidentId: z.string().uuid(), incidentCreated: z.literal(false) }),
+            data: z.object({ incidentId: z.uuid(), incidentCreated: z.literal(false) }),
           }),
         },
       },
@@ -658,7 +691,7 @@ registry.registerPath({
         'application/json': {
           schema: z.object({
             success: z.literal(true),
-            data: z.object({ incidentId: z.string().uuid(), incidentCreated: z.literal(true) }),
+            data: z.object({ incidentId: z.uuid(), incidentCreated: z.literal(true) }),
           }),
         },
       },
@@ -708,7 +741,7 @@ registry.registerPath({
   path: '/api/incidents/{id}',
   summary: 'Get a single incident',
   description:
-    'Authenticated ADMIN, ANALYST, or VIEWER. Includes every associated alert (with each alert\'s ' +
+    "Authenticated ADMIN, ANALYST, or VIEWER. Includes every associated alert (with each alert's " +
     'own triggering SecurityEvents) and every investigation note, oldest first.',
   tags: [incidentsTag],
   security: [{ bearerAuth: [] }],
@@ -718,7 +751,10 @@ registry.registerPath({
       description: 'The incident.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ incident: incidentDetailSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ incident: incidentDetailSchema }),
+          }),
         },
       },
     },
@@ -744,11 +780,16 @@ registry.registerPath({
       description: 'Incident created.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ incident: incidentSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ incident: incidentSchema }),
+          }),
         },
       },
     },
-    400: errorResponse('Missing/oversized title or description, invalid severity, or an unknown field.'),
+    400: errorResponse(
+      'Missing/oversized title or description, invalid severity, or an unknown field.',
+    ),
     ...commonErrorResponses,
   },
 });
@@ -756,7 +797,7 @@ registry.registerPath({
 registry.registerPath({
   method: 'patch',
   path: '/api/incidents/{id}/status',
-  summary: 'Change an incident\'s status',
+  summary: "Change an incident's status",
   description:
     'ADMIN or ANALYST, except CLOSED -> INVESTIGATING (reopening a closed incident), which is ' +
     'ADMIN only. Non-linear transition graph — see docs/architecture.md\'s "Alert Management & ' +
@@ -773,7 +814,10 @@ registry.registerPath({
       description: 'Updated incident.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ incident: incidentSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ incident: incidentSchema }),
+          }),
         },
       },
     },
@@ -805,7 +849,10 @@ registry.registerPath({
       description: 'Updated incident.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ incident: incidentSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ incident: incidentSchema }),
+          }),
         },
       },
     },
@@ -834,7 +881,10 @@ registry.registerPath({
       description: 'Note created.',
       content: {
         'application/json': {
-          schema: z.object({ success: z.literal(true), data: z.object({ note: incidentNoteSchema }) }),
+          schema: z.object({
+            success: z.literal(true),
+            data: z.object({ note: incidentNoteSchema }),
+          }),
         },
       },
     },
@@ -850,7 +900,7 @@ registry.registerPath({
 
 const auditActorSummarySchema = registry.register(
   'AuditActorSummary',
-  z.object({ id: z.string().uuid(), email: z.string(), name: z.string(), role: z.string() }).openapi({
+  z.object({ id: z.uuid(), email: z.string(), name: z.string(), role: z.string() }).openapi({
     description:
       'A minimal, safe reference to the acting User — includes role (unlike PersonSummary ' +
       'elsewhere) because this endpoint is itself ADMIN-only, so it is not an extra disclosure.',
@@ -860,17 +910,19 @@ const auditActorSummarySchema = registry.register(
 const auditLogSchema = registry.register(
   'AuditLog',
   z.object({
-    id: z.string().uuid(),
+    id: z.uuid(),
     actor: auditActorSummarySchema.nullable().openapi({
-      description: 'Null when the acting user has since been deleted (onDelete: SetNull) — the log row survives.',
+      description:
+        'Null when the acting user has since been deleted (onDelete: SetNull) — the log row survives.',
     }),
     action: z.string().openapi({ example: 'alert.status.changed' }),
     resourceType: z.string(),
-    resourceId: z.string().uuid().nullable(),
+    resourceId: z.uuid().nullable(),
     metadata: z.record(z.string(), z.unknown()).openapi({
-      description: 'Structured context for this action — reviewed to confirm no writer ever includes a password, token, cookie, Authorization header, or other secret.',
+      description:
+        'Structured context for this action — reviewed to confirm no writer ever includes a password, token, cookie, Authorization header, or other secret.',
     }),
-    createdAt: z.string().datetime(),
+    createdAt: z.iso.datetime(),
   }),
 );
 
@@ -903,7 +955,9 @@ registry.registerPath({
         },
       },
     },
-    400: errorResponse('Invalid filter/pagination value, an unrecognized action, or startDate after endDate.'),
+    400: errorResponse(
+      'Invalid filter/pagination value, an unrecognized action, or startDate after endDate.',
+    ),
     ...commonErrorResponses,
     403: errorResponse('Authenticated as ANALYST or VIEWER — audit logs are ADMIN-only.'),
   },
@@ -916,15 +970,15 @@ registry.registerPath({
 const dashboardTag = 'Dashboard';
 
 const dashboardRangeResponseSchema = z.object({
-  startDate: z.string().datetime(),
-  endDate: z.string().datetime(),
+  startDate: z.iso.datetime(),
+  endDate: z.iso.datetime(),
 });
 
 const DASHBOARD_RANGE_DESCRIPTION =
   'Available to ADMIN, ANALYST, and VIEWER alike — this is a read-only SOC surface, not an ' +
   'administrative one. Defaults to the last 24 hours when both startDate and endDate are ' +
   'omitted (a single bound defaults the other side the same way); rejects a resolved range ' +
-  'wider than the server\'s configured maximum. All timestamps are UTC. See ' +
+  "wider than the server's configured maximum. All timestamps are UTC. See " +
   'docs/architecture.md\'s "Dashboard Aggregation & Metric Definitions".';
 
 registry.registerPath({
@@ -959,13 +1013,15 @@ registry.registerPath({
         },
       },
     },
-    400: errorResponse('Invalid date, startDate after endDate, an unknown field, or a range exceeding the maximum.'),
+    400: errorResponse(
+      'Invalid date, startDate after endDate, an unknown field, or a range exceeding the maximum.',
+    ),
     ...commonErrorResponses,
   },
 });
 
 const trendPointSchema = z.object({
-  bucket: z.string().datetime().openapi({ description: 'UTC bucket start (date_trunc semantics).' }),
+  bucket: z.iso.datetime().openapi({ description: 'UTC bucket start (date_trunc semantics).' }),
   eventCount: z.number().int(),
   alertCount: z.number().int(),
   incidentCount: z.number().int(),
@@ -981,7 +1037,7 @@ registry.registerPath({
     'chosen automatically from the resolved range (<=48h -> hourly, otherwise daily). Every ' +
     'bucket in the range is present in the response even if empty (zero-filled) — a quiet ' +
     'period is a real zero, not a gap. The combination of range and interval is rejected with ' +
-    '400 if it would generate more points than the server\'s configured maximum.',
+    "400 if it would generate more points than the server's configured maximum.",
   tags: [dashboardTag],
   security: [{ bearerAuth: [] }],
   request: { query: trendsQuerySchema },
@@ -1027,25 +1083,30 @@ registry.registerPath({
             success: z.literal(true),
             data: dashboardRangeResponseSchema.extend({
               distribution: z.array(
-                z.object({ severity: z.nativeEnum(AlertSeverity), count: z.number().int() }),
+                z.object({ severity: z.enum(AlertSeverity), count: z.number().int() }),
               ),
             }),
           }),
         },
       },
     },
-    400: errorResponse('Invalid date, startDate after endDate, an unknown field, or a range exceeding the maximum.'),
+    400: errorResponse(
+      'Invalid date, startDate after endDate, an unknown field, or a range exceeding the maximum.',
+    ),
     ...commonErrorResponses,
   },
 });
 
 const timelineEntrySchema = z.object({
-  timestamp: z.string().datetime(),
-  type: z.string().openapi({ description: 'EventType for a SecurityEvent, ruleId for an Alert, or a fixed label for an Incident.' }),
-  severity: z.nativeEnum(AlertSeverity),
+  timestamp: z.iso.datetime(),
+  type: z.string().openapi({
+    description:
+      'EventType for a SecurityEvent, ruleId for an Alert, or a fixed label for an Incident.',
+  }),
+  severity: z.enum(AlertSeverity),
   source: z.enum(['SecurityEvent', 'Alert', 'Incident']),
   summary: z.string(),
-  referenceId: z.string().uuid(),
+  referenceId: z.uuid(),
 });
 
 registry.registerPath({
@@ -1071,7 +1132,9 @@ registry.registerPath({
         },
       },
     },
-    400: errorResponse('Invalid date/limit, startDate after endDate, an unknown field, or a range exceeding the maximum.'),
+    400: errorResponse(
+      'Invalid date/limit, startDate after endDate, an unknown field, or a range exceeding the maximum.',
+    ),
     ...commonErrorResponses,
   },
 });
@@ -1089,7 +1152,7 @@ registry.registerPath({
   summary: 'Most active source IPs for a time range',
   description:
     `${DASHBOARD_RANGE_DESCRIPTION} Ranked by total SecurityEvent count within the range, ` +
-    'descending (sourceIp ascending as a deterministic tiebreak); empty/\'unknown\' source IPs ' +
+    "descending (sourceIp ascending as a deterministic tiebreak); empty/'unknown' source IPs " +
     'are never included. Bounded (default limit 10, max 50).',
   tags: [dashboardTag],
   security: [{ bearerAuth: [] }],
@@ -1106,7 +1169,9 @@ registry.registerPath({
         },
       },
     },
-    400: errorResponse('Invalid date/limit, startDate after endDate, an unknown field, or a range exceeding the maximum.'),
+    400: errorResponse(
+      'Invalid date/limit, startDate after endDate, an unknown field, or a range exceeding the maximum.',
+    ),
     ...commonErrorResponses,
   },
 });

@@ -42,13 +42,17 @@ describe('access tokens', () => {
   });
 
   it('rejects a token signed with the wrong secret (invalid signature)', () => {
-    const token = jwt.sign({ sub: 'user-1', role: 'VIEWER' }, 'a-completely-different-secret-value', {
-      algorithm: 'HS256',
-      issuer: JWT_ISSUER,
-      audience: ACCESS_TOKEN_AUDIENCE,
-      expiresIn: 900,
-      jwtid: 'test-jti',
-    });
+    const token = jwt.sign(
+      { sub: 'user-1', role: 'VIEWER' },
+      'a-completely-different-secret-value',
+      {
+        algorithm: 'HS256',
+        issuer: JWT_ISSUER,
+        audience: ACCESS_TOKEN_AUDIENCE,
+        expiresIn: 900,
+        jwtid: 'test-jti',
+      },
+    );
     expect(() => verifyAccessToken(token)).toThrow(AuthenticationError);
   });
 

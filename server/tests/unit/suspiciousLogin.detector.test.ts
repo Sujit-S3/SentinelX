@@ -61,16 +61,24 @@ describe('SuspiciousLoginDetector', () => {
 
   it('returns no_finding when there are no prior failures and the IP is known', async () => {
     vi.mocked(securityEventRepository.countSince).mockResolvedValue(0);
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
-    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue(['203.0.113.7']);
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
+    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue([
+      '203.0.113.7',
+    ]);
     const outcome = await suspiciousLoginDetector.evaluate({ event: makeEvent() });
     expect(outcome.status).toBe('no_finding');
   });
 
   it('fires when prior failures cross the threshold (default 3)', async () => {
     vi.mocked(securityEventRepository.countSince).mockResolvedValue(3);
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
-    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue(['203.0.113.7']);
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
+    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue([
+      '203.0.113.7',
+    ]);
     const outcome = await suspiciousLoginDetector.evaluate({ event: makeEvent() });
     expect(outcome.status).toBe('finding');
     if (outcome.status === 'finding') {
@@ -81,8 +89,12 @@ describe('SuspiciousLoginDetector', () => {
 
   it('fires when the login comes from a source IP never seen for this user', async () => {
     vi.mocked(securityEventRepository.countSince).mockResolvedValue(0);
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
-    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue(['198.51.100.1']);
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
+    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue([
+      '198.51.100.1',
+    ]);
     const outcome = await suspiciousLoginDetector.evaluate({
       event: makeEvent({ sourceIp: '203.0.113.7' }),
     });
@@ -94,8 +106,12 @@ describe('SuspiciousLoginDetector', () => {
 
   it('combines both signals into one finding, mentioning both, when both are present', async () => {
     vi.mocked(securityEventRepository.countSince).mockResolvedValue(5);
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
-    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue(['198.51.100.1']);
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
+    vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue([
+      '198.51.100.1',
+    ]);
     const outcome = await suspiciousLoginDetector.evaluate({ event: makeEvent() });
     expect(outcome.status).toBe('finding');
     if (outcome.status === 'finding') {
@@ -106,7 +122,9 @@ describe('SuspiciousLoginDetector', () => {
 
   it('dedupes by user, not by IP', async () => {
     vi.mocked(securityEventRepository.countSince).mockResolvedValue(5);
-    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(makePriorEvent());
+    vi.mocked(securityEventRepository.findMostRecentByTypeAndUser).mockResolvedValue(
+      makePriorEvent(),
+    );
     vi.mocked(securityEventRepository.findDistinctSourceIpsSince).mockResolvedValue([]);
     const outcome = await suspiciousLoginDetector.evaluate({
       event: makeEvent({ userId: 'user-42' }),

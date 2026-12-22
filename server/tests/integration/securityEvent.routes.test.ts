@@ -143,7 +143,9 @@ describe('POST /api/events (ingestion)', () => {
   it('accepts a userId that references a real, existing user', async () => {
     const targetUser = makeUser({ id: '11111111-1111-4111-8111-111111111111' });
     vi.mocked(userRepository.findById).mockResolvedValue(targetUser);
-    vi.mocked(securityEventRepository.create).mockResolvedValue(makeEvent({ userId: targetUser.id }));
+    vi.mocked(securityEventRepository.create).mockResolvedValue(
+      makeEvent({ userId: targetUser.id }),
+    );
 
     const res = await request(app)
       .post('/api/events')
@@ -245,7 +247,10 @@ describe('POST /api/events (severity trust boundary)', () => {
 
   it('an ANALYST cannot create an authoritative CRITICAL event merely by claiming sourceReportedSeverity=CRITICAL', async () => {
     vi.mocked(securityEventRepository.create).mockImplementation(async (data) =>
-      makeEvent({ severity: data.severity, sourceReportedSeverity: data.sourceReportedSeverity ?? null }),
+      makeEvent({
+        severity: data.severity,
+        sourceReportedSeverity: data.sourceReportedSeverity ?? null,
+      }),
     );
 
     const res = await request(app)
@@ -263,7 +268,10 @@ describe('POST /api/events (severity trust boundary)', () => {
 
   it('an ADMIN gets exactly the same treatment — role does not grant authoritative-severity trust', async () => {
     vi.mocked(securityEventRepository.create).mockImplementation(async (data) =>
-      makeEvent({ severity: data.severity, sourceReportedSeverity: data.sourceReportedSeverity ?? null }),
+      makeEvent({
+        severity: data.severity,
+        sourceReportedSeverity: data.sourceReportedSeverity ?? null,
+      }),
     );
 
     const res = await request(app)
@@ -303,19 +311,25 @@ describe('POST /api/events (severity trust boundary)', () => {
 describe('GET /api/events (search)', () => {
   it('ADMIN can search', async () => {
     vi.mocked(securityEventRepository.list).mockResolvedValue({ events: [makeEvent()], total: 1 });
-    const res = await request(app).get('/api/events').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.status).toBe(200);
   });
 
   it('ANALYST can search', async () => {
     vi.mocked(securityEventRepository.list).mockResolvedValue({ events: [], total: 0 });
-    const res = await request(app).get('/api/events').set('Authorization', `Bearer ${tokenFor('ANALYST')}`);
+    const res = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${tokenFor('ANALYST')}`);
     expect(res.status).toBe(200);
   });
 
   it('VIEWER can search', async () => {
     vi.mocked(securityEventRepository.list).mockResolvedValue({ events: [], total: 0 });
-    const res = await request(app).get('/api/events').set('Authorization', `Bearer ${tokenFor('VIEWER')}`);
+    const res = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${tokenFor('VIEWER')}`);
     expect(res.status).toBe(200);
   });
 
@@ -336,7 +350,9 @@ describe('GET /api/events (search)', () => {
 
   it('filters by severity (the authoritative field — unambiguous, no sourceReportedSeverity filter exists)', async () => {
     vi.mocked(securityEventRepository.list).mockResolvedValue({ events: [], total: 0 });
-    await request(app).get('/api/events?severity=HIGH').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    await request(app)
+      .get('/api/events?severity=HIGH')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     const call = vi.mocked(securityEventRepository.list).mock.calls.at(-1)?.[0];
     expect(call?.filters).toEqual({ severity: 'HIGH' });
     expect(call?.filters).not.toHaveProperty('sourceReportedSeverity');
@@ -362,7 +378,9 @@ describe('GET /api/events (search)', () => {
   it('filters by userId', async () => {
     vi.mocked(securityEventRepository.list).mockResolvedValue({ events: [], total: 0 });
     const userId = '11111111-1111-4111-8111-111111111111';
-    await request(app).get(`/api/events?userId=${userId}`).set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    await request(app)
+      .get(`/api/events?userId=${userId}`)
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(securityEventRepository.list).toHaveBeenCalledWith(
       expect.objectContaining({ filters: expect.objectContaining({ userId }) }),
     );
@@ -374,7 +392,9 @@ describe('GET /api/events (search)', () => {
       .get('/api/events?startDate=2026-01-01T00:00:00Z')
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(securityEventRepository.list).toHaveBeenCalledWith(
-      expect.objectContaining({ filters: expect.objectContaining({ startDate: new Date('2026-01-01T00:00:00Z') }) }),
+      expect.objectContaining({
+        filters: expect.objectContaining({ startDate: new Date('2026-01-01T00:00:00Z') }),
+      }),
     );
   });
 
@@ -384,7 +404,9 @@ describe('GET /api/events (search)', () => {
       .get('/api/events?endDate=2026-01-31T23:59:59Z')
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(securityEventRepository.list).toHaveBeenCalledWith(
-      expect.objectContaining({ filters: expect.objectContaining({ endDate: new Date('2026-01-31T23:59:59Z') }) }),
+      expect.objectContaining({
+        filters: expect.objectContaining({ endDate: new Date('2026-01-31T23:59:59Z') }),
+      }),
     );
   });
 
@@ -468,7 +490,9 @@ describe('GET /api/events (search)', () => {
 
   it('handles an empty result set correctly', async () => {
     vi.mocked(securityEventRepository.list).mockResolvedValue({ events: [], total: 0 });
-    const res = await request(app).get('/api/events').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual([]);
     expect(res.body.pagination.totalPages).toBe(0);

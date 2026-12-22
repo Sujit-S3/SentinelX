@@ -71,7 +71,10 @@ function makeUser(overrides: Partial<User> = {}): User {
   };
 }
 
-function tokenFor(role: 'ADMIN' | 'ANALYST' | 'VIEWER', sub = `${role.toLowerCase()}-user`): string {
+function tokenFor(
+  role: 'ADMIN' | 'ANALYST' | 'VIEWER',
+  sub = `${role.toLowerCase()}-user`,
+): string {
   return signAccessToken(sub, role).token;
 }
 
@@ -84,11 +87,17 @@ beforeEach(() => {
 });
 
 describe('POST /api/incidents', () => {
-  const body = { title: 'Manual incident', description: 'Investigating a report', severity: 'MEDIUM' };
+  const body = {
+    title: 'Manual incident',
+    description: 'Investigating a report',
+    severity: 'MEDIUM',
+  };
 
   it('ADMIN can create', async () => {
     vi.mocked(incidentRepository.create).mockResolvedValue(makeIncident());
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     const res = await request(app)
       .post('/api/incidents')
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
@@ -98,7 +107,9 @@ describe('POST /api/incidents', () => {
 
   it('ANALYST can create (policy: investigation/triage baseline includes incident creation)', async () => {
     vi.mocked(incidentRepository.create).mockResolvedValue(makeIncident());
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     const res = await request(app)
       .post('/api/incidents')
       .set('Authorization', `Bearer ${tokenFor('ANALYST')}`)
@@ -147,7 +158,9 @@ describe('GET /api/incidents (search)', () => {
 
   it('ADMIN, ANALYST, and VIEWER can all list', async () => {
     for (const role of ['ADMIN', 'ANALYST', 'VIEWER'] as const) {
-      const res = await request(app).get('/api/incidents').set('Authorization', `Bearer ${tokenFor(role)}`);
+      const res = await request(app)
+        .get('/api/incidents')
+        .set('Authorization', `Bearer ${tokenFor(role)}`);
       expect(res.status).toBe(200);
     }
   });
@@ -170,7 +183,10 @@ describe('GET /api/incidents (search)', () => {
       .get(`/api/incidents?assignedToId=${TARGET_USER_ID}&createdById=${TARGET_USER_ID}`)
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     const call = vi.mocked(incidentRepository.list).mock.calls.at(-1)?.[0];
-    expect(call?.filters).toMatchObject({ assignedToId: TARGET_USER_ID, createdById: TARGET_USER_ID });
+    expect(call?.filters).toMatchObject({
+      assignedToId: TARGET_USER_ID,
+      createdById: TARGET_USER_ID,
+    });
   });
 
   it('rejects a limit above the maximum of 100 (bounded pagination)', async () => {
@@ -190,7 +206,9 @@ describe('GET /api/incidents (search)', () => {
 
 describe('GET /api/incidents/:id (detail)', () => {
   it('ADMIN, ANALYST, and VIEWER can all view detail', async () => {
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     for (const role of ['ADMIN', 'ANALYST', 'VIEWER'] as const) {
       const res = await request(app)
         .get(`/api/incidents/${INCIDENT_ID}`)
@@ -250,7 +268,9 @@ describe('GET /api/incidents/:id (detail)', () => {
   });
 
   it('never exposes createdBy/assignedTo password or role fields', async () => {
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     const res = await request(app)
       .get(`/api/incidents/${INCIDENT_ID}`)
       .set('Authorization', `Bearer ${tokenFor('ANALYST')}`);
@@ -328,7 +348,9 @@ describe('PATCH /api/incidents/:id/assign', () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident());
     vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST' }));
     vi.mocked(incidentRepository.updateAssignee).mockResolvedValue(makeIncident());
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     const res = await request(app)
       .patch(`/api/incidents/${INCIDENT_ID}/assign`)
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
@@ -358,7 +380,9 @@ describe('PATCH /api/incidents/:id/assign', () => {
     vi.mocked(incidentRepository.findById).mockResolvedValue(makeIncident());
     vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST' }));
     vi.mocked(incidentRepository.updateAssignee).mockResolvedValue(makeIncident());
-    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(makeIncidentWithRelations());
+    vi.mocked(incidentRepository.findByIdWithRelations).mockResolvedValue(
+      makeIncidentWithRelations(),
+    );
     await request(app)
       .patch(`/api/incidents/${INCIDENT_ID}/assign`)
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
@@ -496,7 +520,9 @@ describe('POST /api/incidents/:id/notes', () => {
   });
 
   it('unauthenticated request is rejected with 401', async () => {
-    const res = await request(app).post(`/api/incidents/${INCIDENT_ID}/notes`).send({ content: 'x' });
+    const res = await request(app)
+      .post(`/api/incidents/${INCIDENT_ID}/notes`)
+      .send({ content: 'x' });
     expect(res.status).toBe(401);
   });
 });

@@ -8,10 +8,20 @@ interface CityAnchor {
   longitude: number;
 }
 
-const NEW_YORK: CityAnchor = { country: 'US', city: 'New York', latitude: 40.7128, longitude: -74.006 };
+const NEW_YORK: CityAnchor = {
+  country: 'US',
+  city: 'New York',
+  latitude: 40.7128,
+  longitude: -74.006,
+};
 const LONDON: CityAnchor = { country: 'GB', city: 'London', latitude: 51.5074, longitude: -0.1278 };
 const TOKYO: CityAnchor = { country: 'JP', city: 'Tokyo', latitude: 35.6762, longitude: 139.6503 };
-const SYDNEY: CityAnchor = { country: 'AU', city: 'Sydney', latitude: -33.8688, longitude: 151.2093 };
+const SYDNEY: CityAnchor = {
+  country: 'AU',
+  city: 'Sydney',
+  latitude: -33.8688,
+  longitude: 151.2093,
+};
 const SAO_PAULO: CityAnchor = {
   country: 'BR',
   city: 'Sao Paulo',

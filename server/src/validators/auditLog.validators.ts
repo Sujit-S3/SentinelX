@@ -9,9 +9,8 @@ import { AuditAction } from '../services/audit.service';
 // z.enum check, not z.nativeEnum against a Prisma enum.
 const AUDIT_ACTION_VALUES = Object.values(AuditAction) as [string, ...string[]];
 
-const dateTimeSchema = z
-  .string()
-  .datetime({ offset: true, message: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
+const dateTimeSchema = z.iso
+  .datetime({ offset: true, error: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
   .transform((value) => new Date(value));
 
 /**
@@ -27,8 +26,8 @@ const dateTimeSchema = z
 export const listAuditLogsQuerySchema = z.object({
   action: z.enum(AUDIT_ACTION_VALUES).optional(),
   resourceType: z.string().trim().min(1).max(100).optional(),
-  resourceId: z.string().uuid('resourceId must be a valid UUID').optional(),
-  actorId: z.string().uuid('actorId must be a valid UUID').optional(),
+  resourceId: z.uuid('resourceId must be a valid UUID').optional(),
+  actorId: z.uuid('actorId must be a valid UUID').optional(),
   startDate: dateTimeSchema.optional(),
   endDate: dateTimeSchema.optional(),
   page: z.coerce.number().int().positive().default(1),

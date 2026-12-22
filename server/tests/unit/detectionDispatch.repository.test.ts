@@ -132,7 +132,12 @@ describe('detectionDispatchRepository.reschedule', () => {
     });
     expect(prisma.detectionDispatch.update).toHaveBeenCalledWith({
       where: { id: 'dispatch-1' },
-      data: { status: 'FAILED', attempts: 5, availableAt: expect.any(Date), lastError: 'exhausted retries' },
+      data: {
+        status: 'FAILED',
+        attempts: 5,
+        availableAt: expect.any(Date),
+        lastError: 'exhausted retries',
+      },
     });
   });
 });

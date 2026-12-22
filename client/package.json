@@ -20,7 +20,7 @@
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.1.1",
     "recharts": "^2.15.0",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.14",
@@ -37,5 +37,8 @@
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
     "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -151,9 +151,7 @@ describe('VirusTotalDomainProvider', () => {
   });
 
   it('rejects inputs that look like SSRF attempts (non-hostname chars)', async () => {
-    await expect(provider.check('../../etc/passwd')).rejects.toThrow(
-      /unsanitizable domain/,
-    );
+    await expect(provider.check('../../etc/passwd')).rejects.toThrow(/unsanitizable domain/);
     expect(mockFetch).not.toHaveBeenCalled();
   });
 

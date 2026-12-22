@@ -31,12 +31,19 @@ const { setOnAuthFailure, refreshAccessToken } = await import('./client');
 
 function makeHeaders() {
   const store = new Map<string, string>();
-  return { set: (key: string, value: string) => store.set(key, value), get: (key: string) => store.get(key) };
+  return {
+    set: (key: string, value: string) => store.set(key, value),
+    get: (key: string) => store.get(key),
+  };
 }
 
 function makeAxiosError(opts: { status: number; url: string; retried?: boolean }) {
   return {
-    response: { status: opts.status, headers: {}, data: { success: false, error: { code: 'X', message: 'x' } } },
+    response: {
+      status: opts.status,
+      headers: {},
+      data: { success: false, error: { code: 'X', message: 'x' } },
+    },
     config: { url: opts.url, headers: makeHeaders(), _retry: opts.retried },
   };
 }
@@ -57,7 +64,9 @@ describe('apiClient request interceptor', () => {
     setAccessToken('abc123');
     const config = { headers: makeHeaders() };
     requestHandler(config);
-    expect((config.headers as ReturnType<typeof makeHeaders>).get('Authorization')).toBe('Bearer abc123');
+    expect((config.headers as ReturnType<typeof makeHeaders>).get('Authorization')).toBe(
+      'Bearer abc123',
+    );
   });
 
   it('omits the Authorization header when there is no token', () => {
@@ -82,7 +91,9 @@ describe('apiClient response interceptor — refresh-and-retry', () => {
   afterEach(() => setOnAuthFailure(null));
 
   it('never attempts a refresh for the login endpoint itself (avoids a pointless call)', async () => {
-    await expect(responseErrorHandler(makeAxiosError({ status: 401, url: '/api/auth/login' }))).rejects.toBeDefined();
+    await expect(
+      responseErrorHandler(makeAxiosError({ status: 401, url: '/api/auth/login' })),
+    ).rejects.toBeDefined();
     expect(mockPost).not.toHaveBeenCalled();
   });
 
@@ -99,10 +110,14 @@ describe('apiClient response interceptor — refresh-and-retry', () => {
     // call directly, which is exactly why it never caught the defect — see
     // server/tests/integration/errorHandler.test.ts for the server-side
     // half of this regression.
-    expect(mockPost).toHaveBeenCalledWith(expect.stringContaining('/api/auth/refresh'), undefined, { withCredentials: true });
+    expect(mockPost).toHaveBeenCalledWith(expect.stringContaining('/api/auth/refresh'), undefined, {
+      withCredentials: true,
+    });
     expect(getAccessToken()).toBe('fresh-token');
     expect(mockApiClientInstance).toHaveBeenCalledWith(error.config);
-    expect((error.config.headers as ReturnType<typeof makeHeaders>).get('Authorization')).toBe('Bearer fresh-token');
+    expect((error.config.headers as ReturnType<typeof makeHeaders>).get('Authorization')).toBe(
+      'Bearer fresh-token',
+    );
     expect(onAuthFailure).not.toHaveBeenCalled();
   });
 
@@ -119,14 +134,18 @@ describe('apiClient response interceptor — refresh-and-retry', () => {
   it('clears the session and calls onAuthFailure when the refresh call itself fails', async () => {
     mockPost.mockRejectedValue(new Error('refresh rejected'));
 
-    await expect(responseErrorHandler(makeAxiosError({ status: 401, url: '/api/alerts' }))).rejects.toBeDefined();
+    await expect(
+      responseErrorHandler(makeAxiosError({ status: 401, url: '/api/alerts' })),
+    ).rejects.toBeDefined();
 
     expect(getAccessToken()).toBeNull();
     expect(onAuthFailure).toHaveBeenCalledTimes(1);
   });
 
   it('does not touch non-401 errors at all (no refresh, no retry)', async () => {
-    await expect(responseErrorHandler(makeAxiosError({ status: 500, url: '/api/alerts' }))).rejects.toBeDefined();
+    await expect(
+      responseErrorHandler(makeAxiosError({ status: 500, url: '/api/alerts' })),
+    ).rejects.toBeDefined();
     expect(mockPost).not.toHaveBeenCalled();
     expect(mockApiClientInstance).not.toHaveBeenCalled();
   });
@@ -152,7 +171,7 @@ describe('refreshAccessToken — single-flight guard', () => {
     mockPost.mockResolvedValue({ data: { success: true, data: { accessToken: 'fresh-token' } } });
   });
 
-  it('two concurrent callers — e.g. React StrictMode double-invoking AuthContext\'s mount effect — share one network call and one resolved token', async () => {
+  it("two concurrent callers — e.g. React StrictMode double-invoking AuthContext's mount effect — share one network call and one resolved token", async () => {
     const [tokenA, tokenB] = await Promise.all([refreshAccessToken(), refreshAccessToken()]);
 
     expect(mockPost).toHaveBeenCalledTimes(1);

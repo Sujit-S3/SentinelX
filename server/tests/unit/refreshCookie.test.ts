@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildRefreshCookieOptions,
-  REFRESH_COOKIE_PATH,
-} from '../../src/utils/refreshCookie';
+import { buildRefreshCookieOptions, REFRESH_COOKIE_PATH } from '../../src/utils/refreshCookie';
 
 describe('buildRefreshCookieOptions', () => {
   it('is always httpOnly, sameSite=strict, and scoped to the whole auth path (not just /refresh, so logout can read and revoke it too)', () => {

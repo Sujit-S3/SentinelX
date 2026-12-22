@@ -18,7 +18,9 @@ export interface DashboardRangeParams {
 }
 
 export async function getDashboardSummary(params: DashboardRangeParams): Promise<DashboardSummary> {
-  const { data } = await apiClient.get<ApiSuccess<DashboardSummary>>('/api/dashboard/summary', { params });
+  const { data } = await apiClient.get<ApiSuccess<DashboardSummary>>('/api/dashboard/summary', {
+    params,
+  });
   return data.data;
 }
 
@@ -27,7 +29,9 @@ export interface DashboardTrendsParams extends DashboardRangeParams {
 }
 
 export async function getDashboardTrends(params: DashboardTrendsParams): Promise<DashboardTrends> {
-  const { data } = await apiClient.get<ApiSuccess<DashboardTrends>>('/api/dashboard/trends', { params });
+  const { data } = await apiClient.get<ApiSuccess<DashboardTrends>>('/api/dashboard/trends', {
+    params,
+  });
   return data.data;
 }
 
@@ -45,8 +49,12 @@ export interface DashboardTimelineParams extends DashboardRangeParams {
   limit?: number;
 }
 
-export async function getDashboardTimeline(params: DashboardTimelineParams): Promise<DashboardTimeline> {
-  const { data } = await apiClient.get<ApiSuccess<DashboardTimeline>>('/api/dashboard/timeline', { params });
+export async function getDashboardTimeline(
+  params: DashboardTimelineParams,
+): Promise<DashboardTimeline> {
+  const { data } = await apiClient.get<ApiSuccess<DashboardTimeline>>('/api/dashboard/timeline', {
+    params,
+  });
   return data.data;
 }
 
@@ -54,7 +62,12 @@ export interface DashboardTopSourcesParams extends DashboardRangeParams {
   limit?: number;
 }
 
-export async function getDashboardTopSources(params: DashboardTopSourcesParams): Promise<DashboardTopSources> {
-  const { data } = await apiClient.get<ApiSuccess<DashboardTopSources>>('/api/dashboard/top-sources', { params });
+export async function getDashboardTopSources(
+  params: DashboardTopSourcesParams,
+): Promise<DashboardTopSources> {
+  const { data } = await apiClient.get<ApiSuccess<DashboardTopSources>>(
+    '/api/dashboard/top-sources',
+    { params },
+  );
   return data.data;
 }

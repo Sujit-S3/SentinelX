@@ -99,7 +99,11 @@ function safeVerify(
     throw new AuthenticationError('Invalid or expired token');
   }
 
-  if (typeof decoded === 'string' || typeof decoded.sub !== 'string' || typeof decoded.jti !== 'string') {
+  if (
+    typeof decoded === 'string' ||
+    typeof decoded.sub !== 'string' ||
+    typeof decoded.jti !== 'string'
+  ) {
     throw new AuthenticationError('Invalid or expired token');
   }
 

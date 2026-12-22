@@ -48,7 +48,9 @@ export function normalizeError(error: AxiosError): ApiError {
   }
 
   const status = error.response.status;
-  const retryAfterSeconds = parseRetryAfter(error.response.headers?.['retry-after'] as string | undefined);
+  const retryAfterSeconds = parseRetryAfter(
+    error.response.headers?.['retry-after'] as string | undefined,
+  );
   const body = error.response.data as Partial<ApiErrorBody> | undefined;
 
   if (body && body.success === false && body.error) {
@@ -60,5 +62,9 @@ export function normalizeError(error: AxiosError): ApiError {
     });
   }
 
-  return new ApiError('An unexpected error occurred.', { status, code: 'UNKNOWN_ERROR', retryAfterSeconds });
+  return new ApiError('An unexpected error occurred.', {
+    status,
+    code: 'UNKNOWN_ERROR',
+    retryAfterSeconds,
+  });
 }

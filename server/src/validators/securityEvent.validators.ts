@@ -48,14 +48,14 @@ const metadataSchema = z
     const serialized = JSON.stringify(value);
     if (serialized.length > MAX_METADATA_BYTES) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `metadata must not exceed ${MAX_METADATA_BYTES} bytes when serialized`,
       });
     }
     const forbiddenKey = findForbiddenKey(value);
     if (forbiddenKey) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `metadata must not contain a "${forbiddenKey}" field`,
       });
     }
@@ -84,19 +84,20 @@ const metadataSchema = z
 // request-body shape, rather than a hand-maintained copy that could drift.
 export const createEventBodySchema = z
   .object({
-    type: z.nativeEnum(EventType),
-    sourceReportedSeverity: z.nativeEnum(AlertSeverity).optional(),
-    sourceIp: z.string().ip('sourceIp must be a valid IPv4 or IPv6 address').optional(),
-    userId: z.string().uuid('userId must be a valid UUID').optional(),
+    type: z.enum(EventType),
+    sourceReportedSeverity: z.enum(AlertSeverity).optional(),
+    sourceIp: z
+      .union([z.ipv4(), z.ipv6()], { error: 'sourceIp must be a valid IPv4 or IPv6 address' })
+      .optional(),
+    userId: z.uuid('userId must be a valid UUID').optional(),
     metadata: metadataSchema,
   })
   .strict();
 
 export const createEventSchema = z.object({ body: createEventBodySchema });
 
-const dateTimeSchema = z
-  .string()
-  .datetime({ offset: true, message: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
+const dateTimeSchema = z.iso
+  .datetime({ offset: true, error: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
   .transform((value) => new Date(value));
 
 // Same reasoning as createEventBodySchema: exported pre-.refine() (the
@@ -104,15 +105,17 @@ const dateTimeSchema = z
 // JSON-schema-based format anyway) so the registry can reference the real
 // per-field validation rules directly.
 export const listEventsQuerySchema = z.object({
-  type: z.nativeEnum(EventType).optional(),
+  type: z.enum(EventType).optional(),
   // Filters the AUTHORITATIVE severity column only — never
   // sourceReportedSeverity, which isn't filterable at all (not requested,
   // and exposing it as a second filter would make this parameter's
   // meaning ambiguous). See docs/architecture.md's "Security Event
   // Severity Trust Model".
-  severity: z.nativeEnum(AlertSeverity).optional(),
-  sourceIp: z.string().ip('sourceIp must be a valid IPv4 or IPv6 address').optional(),
-  userId: z.string().uuid('userId must be a valid UUID').optional(),
+  severity: z.enum(AlertSeverity).optional(),
+  sourceIp: z
+    .union([z.ipv4(), z.ipv6()], { error: 'sourceIp must be a valid IPv4 or IPv6 address' })
+    .optional(),
+  userId: z.uuid('userId must be a valid UUID').optional(),
   startDate: dateTimeSchema.optional(),
   endDate: dateTimeSchema.optional(),
   page: z.coerce.number().int().positive().default(1),
@@ -120,14 +123,16 @@ export const listEventsQuerySchema = z.object({
 });
 
 export const listEventsSchema = z.object({
-  query: listEventsQuerySchema.strict().refine((q) => !q.startDate || !q.endDate || q.startDate <= q.endDate, {
-    message: 'startDate must not be after endDate',
-    path: ['startDate'],
-  }),
+  query: listEventsQuerySchema
+    .strict()
+    .refine((q) => !q.startDate || !q.endDate || q.startDate <= q.endDate, {
+      message: 'startDate must not be after endDate',
+      path: ['startDate'],
+    }),
 });
 
 export const eventIdParamSchema = z.object({
   params: z.object({
-    id: z.string().uuid('Invalid event id'),
+    id: z.uuid('Invalid event id'),
   }),
 });

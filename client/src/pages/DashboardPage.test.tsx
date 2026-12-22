@@ -41,7 +41,9 @@ const EMPTY_TOP_SOURCES: DashboardTopSources = { range: RANGE, sources: [] };
 
 function renderDashboard() {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false, refetchOnMount: true } },
+    defaultOptions: {
+      queries: { retry: false, refetchOnWindowFocus: false, refetchOnMount: true },
+    },
   });
   return render(
     <ThemeProvider>
@@ -58,7 +60,11 @@ describe('DashboardPage', () => {
   });
 
   it('renders real summary numbers from the API — never fabricated data', async () => {
-    vi.mocked(dashboardApi.getDashboardSummary).mockResolvedValue({ ...ZERO_SUMMARY, totalEvents: 4821, criticalAlerts: 3 });
+    vi.mocked(dashboardApi.getDashboardSummary).mockResolvedValue({
+      ...ZERO_SUMMARY,
+      totalEvents: 4821,
+      criticalAlerts: 3,
+    });
     vi.mocked(dashboardApi.getDashboardTrends).mockResolvedValue(EMPTY_TRENDS);
     vi.mocked(dashboardApi.getDashboardSeverityDistribution).mockResolvedValue(EMPTY_SEVERITY);
     vi.mocked(dashboardApi.getDashboardTimeline).mockResolvedValue(EMPTY_TIMELINE);
@@ -82,10 +88,16 @@ describe('DashboardPage', () => {
 
     renderDashboard();
 
-    expect(await screen.findByText('No security events detected in the selected time range.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('No security events detected in the selected time range.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('No alerts in the selected time range.')).toBeInTheDocument();
-    expect(screen.getByText('All clear — no recent activity in the selected time range.')).toBeInTheDocument();
-    expect(screen.getByText('No source IP activity in the selected time range.')).toBeInTheDocument();
+    expect(
+      screen.getByText('All clear — no recent activity in the selected time range.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('No source IP activity in the selected time range.'),
+    ).toBeInTheDocument();
   });
 
   it('surfaces an API failure as an error state with a retry action, not a blank section', async () => {
@@ -117,8 +129,12 @@ describe('DashboardPage', () => {
       expect(dashboardApi.getDashboardSummary).toHaveBeenCalledTimes(1);
       expect(dashboardApi.getDashboardTrends).toHaveBeenCalledTimes(1);
       expect(dashboardApi.getDashboardSeverityDistribution).toHaveBeenCalledTimes(1);
-      expect(dashboardApi.getDashboardTimeline).toHaveBeenCalledWith(expect.objectContaining({ limit: 15 }));
-      expect(dashboardApi.getDashboardTopSources).toHaveBeenCalledWith(expect.objectContaining({ limit: 10 }));
+      expect(dashboardApi.getDashboardTimeline).toHaveBeenCalledWith(
+        expect.objectContaining({ limit: 15 }),
+      );
+      expect(dashboardApi.getDashboardTopSources).toHaveBeenCalledWith(
+        expect.objectContaining({ limit: 10 }),
+      );
     });
   });
 });

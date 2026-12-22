@@ -38,7 +38,9 @@ export function UserDetailPage() {
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted">Status</dt>
                 <dd className="mt-1 flex items-center gap-1.5 text-sm">
-                  <span className={`h-1.5 w-1.5 rounded-full ${user.isActive ? 'bg-primary' : 'bg-muted'}`} />
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${user.isActive ? 'bg-primary' : 'bg-muted'}`}
+                  />
                   {user.isActive ? 'Active' : 'Inactive'}
                 </dd>
               </div>
@@ -48,7 +50,9 @@ export function UserDetailPage() {
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted">Last login</dt>
-                <dd className="mt-1 text-sm">{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never'}</dd>
+                <dd className="mt-1 text-sm">
+                  {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never'}
+                </dd>
               </div>
             </dl>
           </Card>

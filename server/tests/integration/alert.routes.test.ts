@@ -99,7 +99,9 @@ describe('GET /api/alerts (search)', () => {
   });
 
   it('ADMIN can list alerts', async () => {
-    const res = await request(app).get('/api/alerts').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    const res = await request(app)
+      .get('/api/alerts')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
   });
@@ -112,7 +114,9 @@ describe('GET /api/alerts (search)', () => {
   });
 
   it('VIEWER can list alerts', async () => {
-    const res = await request(app).get('/api/alerts').set('Authorization', `Bearer ${tokenFor('VIEWER')}`);
+    const res = await request(app)
+      .get('/api/alerts')
+      .set('Authorization', `Bearer ${tokenFor('VIEWER')}`);
     expect(res.status).toBe(200);
   });
 
@@ -189,7 +193,9 @@ describe('GET /api/alerts/:id (detail)', () => {
   it('returns the alert with events and incident association', async () => {
     vi.mocked(alertRepository.findByIdWithRelations).mockResolvedValue(
       makeAlertWithRelations({
-        incidents: [{ incidentId: 'inc-1', incident: { id: 'inc-1', title: 'Incident', status: 'OPEN' } }],
+        incidents: [
+          { incidentId: 'inc-1', incident: { id: 'inc-1', title: 'Incident', status: 'OPEN' } },
+        ],
       }),
     );
     const res = await request(app)
@@ -197,7 +203,11 @@ describe('GET /api/alerts/:id (detail)', () => {
       .set('Authorization', `Bearer ${tokenFor('ANALYST')}`);
     expect(res.status).toBe(200);
     expect(res.body.data.alert.events).toHaveLength(1);
-    expect(res.body.data.alert.incident).toEqual({ id: 'inc-1', title: 'Incident', status: 'OPEN' });
+    expect(res.body.data.alert.incident).toEqual({
+      id: 'inc-1',
+      title: 'Incident',
+      status: 'OPEN',
+    });
   });
 
   it('returns 404 for a nonexistent alert', async () => {
@@ -255,7 +265,9 @@ describe('PATCH /api/alerts/:id/status', () => {
   });
 
   it('unauthenticated request is rejected with 401', async () => {
-    const res = await request(app).patch(`/api/alerts/${ALERT_ID}/status`).send({ status: 'ACKNOWLEDGED' });
+    const res = await request(app)
+      .patch(`/api/alerts/${ALERT_ID}/status`)
+      .send({ status: 'ACKNOWLEDGED' });
     expect(res.status).toBe(401);
   });
 
@@ -295,7 +307,9 @@ describe('PATCH /api/alerts/:id/assign', () => {
   it('assigns to an active ANALYST', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert());
     vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST' }));
-    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(makeAlert({ assignedToId: TARGET_USER_ID }));
+    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(
+      makeAlert({ assignedToId: TARGET_USER_ID }),
+    );
     const res = await request(app)
       .patch(`/api/alerts/${ALERT_ID}/assign`)
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
@@ -306,7 +320,9 @@ describe('PATCH /api/alerts/:id/assign', () => {
   it('assigns to an active ADMIN', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert());
     vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ADMIN' }));
-    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(makeAlert({ assignedToId: TARGET_USER_ID }));
+    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(
+      makeAlert({ assignedToId: TARGET_USER_ID }),
+    );
     const res = await request(app)
       .patch(`/api/alerts/${ALERT_ID}/assign`)
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
@@ -345,7 +361,9 @@ describe('PATCH /api/alerts/:id/assign', () => {
   });
 
   it('unassigns with userId: null', async () => {
-    vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert({ assignedToId: TARGET_USER_ID }));
+    vi.mocked(alertRepository.findById).mockResolvedValue(
+      makeAlert({ assignedToId: TARGET_USER_ID }),
+    );
     vi.mocked(alertRepository.updateAssignee).mockResolvedValue(makeAlert({ assignedToId: null }));
     const res = await request(app)
       .patch(`/api/alerts/${ALERT_ID}/assign`)
@@ -358,7 +376,9 @@ describe('PATCH /api/alerts/:id/assign', () => {
   it('creates an audit record for an assignment', async () => {
     vi.mocked(alertRepository.findById).mockResolvedValue(makeAlert());
     vi.mocked(userRepository.findById).mockResolvedValue(makeUser({ role: 'ANALYST' }));
-    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(makeAlert({ assignedToId: TARGET_USER_ID }));
+    vi.mocked(alertRepository.updateAssignee).mockResolvedValue(
+      makeAlert({ assignedToId: TARGET_USER_ID }),
+    );
     await request(app)
       .patch(`/api/alerts/${ALERT_ID}/assign`)
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`)
@@ -490,7 +510,9 @@ describe('response integrity', () => {
   });
 
   it('a Prisma error is mapped to a safe error envelope, never a raw stack trace', async () => {
-    vi.mocked(alertRepository.findByIdWithRelations).mockRejectedValue(new Error('raw db failure detail'));
+    vi.mocked(alertRepository.findByIdWithRelations).mockRejectedValue(
+      new Error('raw db failure detail'),
+    );
     const res = await request(app)
       .get(`/api/alerts/${ALERT_ID}`)
       .set('Authorization', `Bearer ${tokenFor('ANALYST')}`);

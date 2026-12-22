@@ -22,9 +22,16 @@ export function TimelineFeed({ timeline }: { timeline: DashboardTimeline }) {
   return (
     <ul className="relative flex flex-col">
       {timeline.entries.map((entry, index) => (
-        <li key={`${entry.source}-${entry.referenceId}`} className="relative flex gap-3 pb-5 last:pb-0">
-          {index < timeline.entries.length - 1 && <span className="absolute left-[5px] top-3 h-full w-px bg-border" />}
-          <span className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-4 ring-surface ${SEVERITY_DOT[entry.severity]}`} />
+        <li
+          key={`${entry.source}-${entry.referenceId}`}
+          className="relative flex gap-3 pb-5 last:pb-0"
+        >
+          {index < timeline.entries.length - 1 && (
+            <span className="absolute left-[5px] top-3 h-full w-px bg-border" />
+          )}
+          <span
+            className={`relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-4 ring-surface ${SEVERITY_DOT[entry.severity]}`}
+          />
           <div className="min-w-0 flex-1 pb-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <SeverityBadge severity={entry.severity} />

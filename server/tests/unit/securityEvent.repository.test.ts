@@ -59,7 +59,9 @@ describe('securityEventRepository.create — atomic SecurityEvent + DetectionDis
   it('propagates a failure without any separate write that could orphan a dispatch record (test: transaction rollback leaves no orphan)', async () => {
     vi.mocked(prisma.securityEvent.create).mockRejectedValue(new Error('constraint violation'));
 
-    await expect(securityEventRepository.create(BASE_INPUT)).rejects.toThrow('constraint violation');
+    await expect(securityEventRepository.create(BASE_INPUT)).rejects.toThrow(
+      'constraint violation',
+    );
 
     // The single nested-write call is the only thing that was ever
     // attempted — since it rejected, neither row exists; there is no

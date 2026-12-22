@@ -6,7 +6,12 @@ import { QueryState } from '../components/QueryState';
 import { SeverityBadge } from '../components/SeverityBadge';
 import { StatusBadge } from '../components/StatusBadge';
 import { ArrowRightIcon, ChevronDownIcon } from '../components/icons';
-import { useAlert, useAssignAlert, useChangeAlertStatus, usePromoteAlert } from '../features/alerts/hooks';
+import {
+  useAlert,
+  useAssignAlert,
+  useChangeAlertStatus,
+  usePromoteAlert,
+} from '../features/alerts/hooks';
 import { useAuditLogs } from '../features/audit/hooks';
 import { useAuth } from '../lib/auth/useAuth';
 import { canManageAlerts, canViewAuditLogs } from '../lib/auth/permissions';
@@ -24,7 +29,10 @@ export function AlertDetailPage() {
   const assign = useAssignAlert(id ?? '');
   const promote = usePromoteAlert(id ?? '');
   const isAdmin = canViewAuditLogs(user?.role);
-  const auditQuery = useAuditLogs({ resourceType: 'Alert', resourceId: id, limit: 20 }, { enabled: isAdmin && !!id });
+  const auditQuery = useAuditLogs(
+    { resourceType: 'Alert', resourceId: id, limit: 20 },
+    { enabled: isAdmin && !!id },
+  );
 
   const canManage = canManageAlerts(user?.role);
 
@@ -45,7 +53,8 @@ export function AlertDetailPage() {
 
           function handleStatusChange(next: AlertStatus) {
             changeStatus.mutate(next, {
-              onSuccess: () => toast.success(`Alert marked ${next.replace('_', ' ').toLowerCase()}.`),
+              onSuccess: () =>
+                toast.success(`Alert marked ${next.replace('_', ' ').toLowerCase()}.`),
               onError: () => toast.error('Could not update the alert status.'),
             });
           }
@@ -76,7 +85,9 @@ export function AlertDetailPage() {
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted">Resolved</dt>
-                    <dd className="mt-1 text-sm">{alert.resolvedAt ? formatDateTime(alert.resolvedAt) : '—'}</dd>
+                    <dd className="mt-1 text-sm">
+                      {alert.resolvedAt ? formatDateTime(alert.resolvedAt) : '—'}
+                    </dd>
                   </div>
                 </dl>
 
@@ -88,25 +99,41 @@ export function AlertDetailPage() {
                         re-validates and can 409 if another analyst already
                         moved it. */}
                     {nextStatuses.map((next: AlertStatus) => (
-                      <Button key={next} variant="secondary" isLoading={changeStatus.isPending} onClick={() => handleStatusChange(next)}>
+                      <Button
+                        key={next}
+                        variant="secondary"
+                        isLoading={changeStatus.isPending}
+                        onClick={() => handleStatusChange(next)}
+                      >
                         Mark {next.replace('_', ' ').toLowerCase()}
                       </Button>
                     ))}
 
                     {alert.assignedTo?.id === user?.id ? (
-                      <Button variant="secondary" isLoading={assign.isPending} onClick={() => assign.mutate(null)}>
+                      <Button
+                        variant="secondary"
+                        isLoading={assign.isPending}
+                        onClick={() => assign.mutate(null)}
+                      >
                         Unassign me
                       </Button>
                     ) : (
                       user && (
-                        <Button variant="secondary" isLoading={assign.isPending} onClick={() => assign.mutate(user.id)}>
+                        <Button
+                          variant="secondary"
+                          isLoading={assign.isPending}
+                          onClick={() => assign.mutate(user.id)}
+                        >
                           Assign to me
                         </Button>
                       )
                     )}
 
                     {alert.incident ? (
-                      <Link to={`/incidents/${alert.incident.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                      <Link
+                        to={`/incidents/${alert.incident.id}`}
+                        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                      >
                         View linked incident <ArrowRightIcon className="h-3.5 w-3.5" />
                       </Link>
                     ) : (
@@ -115,8 +142,10 @@ export function AlertDetailPage() {
                           isLoading={promote.isPending}
                           onClick={() =>
                             promote.mutate(undefined, {
-                              onSuccess: (result) => void navigate(`/incidents/${result.incidentId}`),
-                              onError: () => toast.error('Could not promote this alert to an incident.'),
+                              onSuccess: (result) =>
+                                void navigate(`/incidents/${result.incidentId}`),
+                              onError: () =>
+                                toast.error('Could not promote this alert to an incident.'),
                             })
                           }
                         >
@@ -129,22 +158,30 @@ export function AlertDetailPage() {
 
                 {(changeStatus.isError || assign.isError || promote.isError) && (
                   <p role="alert" className="mt-3 text-sm text-high">
-                    {(changeStatus.error ?? assign.error ?? promote.error)?.message ?? 'The action could not be completed.'}
+                    {(changeStatus.error ?? assign.error ?? promote.error)?.message ??
+                      'The action could not be completed.'}
                   </p>
                 )}
               </Card>
 
               <Card className="p-6">
-                <h3 className="mb-3 font-display text-sm font-semibold text-text">Related events</h3>
+                <h3 className="mb-3 font-display text-sm font-semibold text-text">
+                  Related events
+                </h3>
                 {alert.events.length === 0 ? (
                   <p className="text-sm text-text-secondary">No linked events.</p>
                 ) : (
                   <ul className="flex flex-col divide-y divide-border">
                     {alert.events.map((event) => (
-                      <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                      <li
+                        key={event.id}
+                        className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                      >
                         <span className="font-mono text-xs">{event.type}</span>
                         <span className="font-mono text-xs text-muted">{event.sourceIp}</span>
-                        <time className="text-xs text-muted">{formatDateTime(event.createdAt)}</time>
+                        <time className="text-xs text-muted">
+                          {formatDateTime(event.createdAt)}
+                        </time>
                       </li>
                     ))}
                   </ul>
@@ -166,10 +203,17 @@ export function AlertDetailPage() {
                     {(result) => (
                       <ul className="flex flex-col divide-y divide-border">
                         {result.logs.map((log) => (
-                          <li key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                          <li
+                            key={log.id}
+                            className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                          >
                             <span className="font-mono text-xs">{log.action}</span>
-                            <span className="text-text-secondary">{log.actor ? log.actor.name : 'System'}</span>
-                            <time className="text-xs text-muted">{formatDateTime(log.createdAt)}</time>
+                            <span className="text-text-secondary">
+                              {log.actor ? log.actor.name : 'System'}
+                            </span>
+                            <time className="text-xs text-muted">
+                              {formatDateTime(log.createdAt)}
+                            </time>
                           </li>
                         ))}
                       </ul>

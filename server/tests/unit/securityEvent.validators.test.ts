@@ -87,13 +87,19 @@ describe('createEventSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it.each(['password', 'passwordHash', 'token', 'refreshToken', 'authorization', 'cookie', 'secret', 'apiKey'])(
-    'rejects a top-level metadata key named "%s"',
-    (key) => {
-      const result = parseBody({ type: 'SUSPICIOUS_IP', metadata: { [key]: 'whatever' } });
-      expect(result.success).toBe(false);
-    },
-  );
+  it.each([
+    'password',
+    'passwordHash',
+    'token',
+    'refreshToken',
+    'authorization',
+    'cookie',
+    'secret',
+    'apiKey',
+  ])('rejects a top-level metadata key named "%s"', (key) => {
+    const result = parseBody({ type: 'SUSPICIOUS_IP', metadata: { [key]: 'whatever' } });
+    expect(result.success).toBe(false);
+  });
 
   it('rejects a forbidden key one level deep in metadata', () => {
     const result = parseBody({ type: 'SUSPICIOUS_IP', metadata: { context: { token: 'x' } } });

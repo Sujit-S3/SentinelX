@@ -9,7 +9,8 @@ export function UnauthorizedPage() {
       </span>
       <h1 className="font-display text-xl font-semibold">Access denied</h1>
       <p className="max-w-sm text-sm text-text-secondary">
-        Your role doesn&apos;t have permission to view this page. If you believe this is a mistake, contact an administrator.
+        Your role doesn&apos;t have permission to view this page. If you believe this is a mistake,
+        contact an administrator.
       </p>
       <Link to="/dashboard" className="mt-2 text-sm font-medium text-primary hover:underline">
         Return to dashboard

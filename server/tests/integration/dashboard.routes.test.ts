@@ -43,18 +43,24 @@ const ENDPOINTS = [
 describe('GET /api/dashboard/* — RBAC (all three roles read, none write)', () => {
   for (const endpoint of ENDPOINTS) {
     it(`ADMIN can read ${endpoint}`, async () => {
-      const res = await request(app).get(endpoint).set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+      const res = await request(app)
+        .get(endpoint)
+        .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
     });
 
     it(`ANALYST can read ${endpoint}`, async () => {
-      const res = await request(app).get(endpoint).set('Authorization', `Bearer ${tokenFor('ANALYST')}`);
+      const res = await request(app)
+        .get(endpoint)
+        .set('Authorization', `Bearer ${tokenFor('ANALYST')}`);
       expect(res.status).toBe(200);
     });
 
     it(`VIEWER can read ${endpoint}`, async () => {
-      const res = await request(app).get(endpoint).set('Authorization', `Bearer ${tokenFor('VIEWER')}`);
+      const res = await request(app)
+        .get(endpoint)
+        .set('Authorization', `Bearer ${tokenFor('VIEWER')}`);
       expect(res.status).toBe(200);
     });
 
@@ -66,7 +72,9 @@ describe('GET /api/dashboard/* — RBAC (all three roles read, none write)', () 
 
   it('no role escalation: there is no write verb on any dashboard route (read-only surface)', async () => {
     for (const endpoint of ENDPOINTS) {
-      const res = await request(app).post(endpoint).set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+      const res = await request(app)
+        .post(endpoint)
+        .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
       expect(res.status).toBe(404);
     }
   });
@@ -114,7 +122,9 @@ describe('GET /api/dashboard/summary', () => {
 
   it('never leaks a passwordHash or Authorization header in the response', async () => {
     const token = tokenFor('ADMIN');
-    const res = await request(app).get('/api/dashboard/summary').set('Authorization', `Bearer ${token}`);
+    const res = await request(app)
+      .get('/api/dashboard/summary')
+      .set('Authorization', `Bearer ${token}`);
     const serialized = JSON.stringify(res.body);
     expect(serialized).not.toContain('passwordHash');
     expect(serialized).not.toContain(token);
@@ -139,7 +149,9 @@ describe('GET /api/dashboard/trends', () => {
 
   it('rejects a pathological range/interval combination with 400', async () => {
     const res = await request(app)
-      .get('/api/dashboard/trends?startDate=2020-01-01T00:00:00Z&endDate=2020-02-01T00:00:00Z&interval=hour')
+      .get(
+        '/api/dashboard/trends?startDate=2020-01-01T00:00:00Z&endDate=2020-02-01T00:00:00Z&interval=hour',
+      )
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(res.status).toBe(400);
   });
@@ -162,7 +174,9 @@ describe('GET /api/dashboard/severity-distribution', () => {
 
 describe('GET /api/dashboard/timeline', () => {
   it('defaults limit to 50', async () => {
-    await request(app).get('/api/dashboard/timeline').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    await request(app)
+      .get('/api/dashboard/timeline')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(dashboardRepository.recentEventsForTimeline).toHaveBeenCalledWith(expect.anything(), 50);
   });
 
@@ -190,7 +204,9 @@ describe('GET /api/dashboard/timeline', () => {
 
 describe('GET /api/dashboard/top-sources', () => {
   it('defaults limit to 10', async () => {
-    await request(app).get('/api/dashboard/top-sources').set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
+    await request(app)
+      .get('/api/dashboard/top-sources')
+      .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);
     expect(dashboardRepository.topSourcesByEventCount).toHaveBeenCalledWith(expect.anything(), 10);
   });
 
@@ -209,7 +225,9 @@ describe('GET /api/dashboard/top-sources', () => {
   });
 
   it('a repository error is mapped to a safe error envelope, never a raw stack trace', async () => {
-    vi.mocked(dashboardRepository.topSourcesByEventCount).mockRejectedValue(new Error('raw db failure detail'));
+    vi.mocked(dashboardRepository.topSourcesByEventCount).mockRejectedValue(
+      new Error('raw db failure detail'),
+    );
     const res = await request(app)
       .get('/api/dashboard/top-sources')
       .set('Authorization', `Bearer ${tokenFor('ADMIN')}`);

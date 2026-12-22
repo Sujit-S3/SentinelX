@@ -1,15 +1,14 @@
 import { AlertSeverity, IncidentStatus } from '@prisma/client';
 import { z } from 'zod';
 
-const dateTimeSchema = z
-  .string()
-  .datetime({ offset: true, message: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
+const dateTimeSchema = z.iso
+  .datetime({ offset: true, error: 'must be an ISO 8601 date-time with an explicit UTC/offset' })
   .transform((value) => new Date(value));
 
 export const listIncidentsQuerySchema = z.object({
-  status: z.nativeEnum(IncidentStatus).optional(),
-  assignedToId: z.string().uuid('assignedToId must be a valid UUID').optional(),
-  createdById: z.string().uuid('createdById must be a valid UUID').optional(),
+  status: z.enum(IncidentStatus).optional(),
+  assignedToId: z.uuid('assignedToId must be a valid UUID').optional(),
+  createdById: z.uuid('createdById must be a valid UUID').optional(),
   startDate: dateTimeSchema.optional(),
   endDate: dateTimeSchema.optional(),
   page: z.coerce.number().int().positive().default(1),
@@ -27,7 +26,7 @@ export const listIncidentsSchema = z.object({
 
 export const incidentIdParamSchema = z.object({
   params: z.object({
-    id: z.string().uuid('Invalid incident id'),
+    id: z.uuid('Invalid incident id'),
   }),
 });
 
@@ -44,7 +43,7 @@ export const createIncidentBodySchema = z
   .object({
     title: z.string().trim().min(1, 'title is required').max(200),
     description: z.string().trim().min(1, 'description is required').max(5000),
-    severity: z.nativeEnum(AlertSeverity),
+    severity: z.enum(AlertSeverity),
   })
   .strict();
 
@@ -52,7 +51,7 @@ export const createIncidentSchema = z.object({ body: createIncidentBodySchema })
 
 export const changeIncidentStatusBodySchema = z
   .object({
-    status: z.nativeEnum(IncidentStatus),
+    status: z.enum(IncidentStatus),
   })
   .strict();
 
@@ -65,7 +64,7 @@ export const changeIncidentStatusSchema = z.object({
  *  alert.validators.ts's assignAlertBodySchema. */
 export const assignIncidentBodySchema = z
   .object({
-    userId: z.string().uuid('userId must be a valid UUID').nullable(),
+    userId: z.uuid('userId must be a valid UUID').nullable(),
   })
   .strict();
 

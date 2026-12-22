@@ -19,7 +19,13 @@ export function TextField({ label, error, id, className = '', ...rest }: TextFie
       <label htmlFor={fieldId} className="text-sm font-medium text-text-secondary">
         {label}
       </label>
-      <input id={fieldId} className={`${FIELD_CLASSES} ${className}`} aria-invalid={!!error || undefined} aria-describedby={errorId} {...rest} />
+      <input
+        id={fieldId}
+        className={`${FIELD_CLASSES} ${className}`}
+        aria-invalid={!!error || undefined}
+        aria-describedby={errorId}
+        {...rest}
+      />
       {error && (
         <p id={errorId} role="alert" className="text-xs text-high">
           {error}
@@ -44,7 +50,11 @@ export function SelectField({ label, id, className = '', children, ...rest }: Se
         {label}
       </label>
       <div className="relative">
-        <select id={fieldId} className={`${FIELD_CLASSES} appearance-none pr-8 ${className}`} {...rest}>
+        <select
+          id={fieldId}
+          className={`${FIELD_CLASSES} appearance-none pr-8 ${className}`}
+          {...rest}
+        >
           {children}
         </select>
         <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />

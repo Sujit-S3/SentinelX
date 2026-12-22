@@ -4,11 +4,13 @@
 
 | Suite | Count | Command |
 |---|---|---|
-| Backend | **779 / 779** passing | `npm test -w server` |
-| Frontend | **60 / 60** passing | `npm test -w client` |
+| Backend | **808 / 808** passing (57 files) | `npm test -w server` |
+| Frontend | **83 / 83** passing (11 files, incl. 20 axe-core a11y checks) | `npm test -w client` |
 
-Both pass with zero regressions after Phase 11's live-infrastructure
-fixes and Phase 12's documentation-only changes. Neither suite requires
+Both pass with zero regressions (typecheck, lint, and both builds also
+pass). Counts above are the current verified baseline; the Phase 11
+live-infrastructure run referenced below was against the then-current
+779/60 suites. Neither suite requires
 Docker/live Postgres/live Redis to run (see "Why the suites don't need
 live infrastructure" below) — both were also independently re-run *with*
 real Docker Postgres/Redis/BullMQ running in the background during Phase
@@ -91,6 +93,9 @@ assertions:
   `AlertDetailPage.test.tsx` — form validation, real API-shaped data
   rendering (never fabricated), empty/error/loading states, role-gated
   action visibility tied to the actual backend state machine.
+- `src/test/a11y.test.tsx` — automated axe-core audit: 10 pages x light/dark
+  theme = 20 checks, zero violations allowed (this is part of the 83-test
+  client suite, in addition to the live axe pass documented below).
 - `components/ErrorState.test.tsx` — every HTTP status code's safe,
   user-facing message; confirms no stack trace or internal detail is ever
   rendered.

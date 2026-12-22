@@ -8,10 +8,19 @@ import { SeverityBadge } from '../components/SeverityBadge';
 import { StatusBadge } from '../components/StatusBadge';
 import { Tabs, type TabDef } from '../components/Tabs';
 import { TextField } from '../components/form';
-import { useAddIncidentNote, useAssignIncident, useChangeIncidentStatus, useIncident } from '../features/incidents/hooks';
+import {
+  useAddIncidentNote,
+  useAssignIncident,
+  useChangeIncidentStatus,
+  useIncident,
+} from '../features/incidents/hooks';
 import { useAuditLogs } from '../features/audit/hooks';
 import { useAuth } from '../lib/auth/useAuth';
-import { canManageIncidents, canPerformIncidentTransition, canViewAuditLogs } from '../lib/auth/permissions';
+import {
+  canManageIncidents,
+  canPerformIncidentTransition,
+  canViewAuditLogs,
+} from '../lib/auth/permissions';
 import { legalIncidentTransitions } from '../lib/domain/stateMachines';
 import { toast } from '../lib/toast/store';
 import { formatDateTime, formatRelativeTime } from '../utils/format';
@@ -44,7 +53,9 @@ function OverviewTab({ incident }: { incident: IncidentDetail }) {
         </div>
         <div>
           <dt className="text-xs uppercase tracking-wide text-muted">Resolved</dt>
-          <dd className="mt-1 text-sm">{incident.resolvedAt ? formatDateTime(incident.resolvedAt) : '—'}</dd>
+          <dd className="mt-1 text-sm">
+            {incident.resolvedAt ? formatDateTime(incident.resolvedAt) : '—'}
+          </dd>
         </div>
       </dl>
 
@@ -67,12 +78,20 @@ function OverviewTab({ incident }: { incident: IncidentDetail }) {
           ))}
 
           {incident.assignedTo?.id === user?.id ? (
-            <Button variant="secondary" isLoading={assign.isPending} onClick={() => assign.mutate(null)}>
+            <Button
+              variant="secondary"
+              isLoading={assign.isPending}
+              onClick={() => assign.mutate(null)}
+            >
               Unassign me
             </Button>
           ) : (
             user && (
-              <Button variant="secondary" isLoading={assign.isPending} onClick={() => assign.mutate(user.id)}>
+              <Button
+                variant="secondary"
+                isLoading={assign.isPending}
+                onClick={() => assign.mutate(user.id)}
+              >
                 Assign to me
               </Button>
             )
@@ -130,23 +149,41 @@ function NotesTab({ incident }: { incident: IncidentDetail }) {
 
   return (
     <div>
-      <p className="mb-3 text-xs text-muted">Append-only — notes cannot be edited or deleted once added.</p>
+      <p className="mb-3 text-xs text-muted">
+        Append-only — notes cannot be edited or deleted once added.
+      </p>
       <ol className="flex flex-col gap-3">
         {incident.notes.map((note) => (
           <li key={note.id} className="rounded-lg border border-border p-3.5">
             <p className="text-sm text-text">{note.content}</p>
             <p className="mt-2 text-xs text-muted">
-              {note.author.name} &middot; <time dateTime={note.createdAt}>{formatRelativeTime(note.createdAt)}</time>
+              {note.author.name} &middot;{' '}
+              <time dateTime={note.createdAt}>{formatRelativeTime(note.createdAt)}</time>
             </p>
           </li>
         ))}
-        {incident.notes.length === 0 && <p className="text-sm text-text-secondary">No investigation notes yet.</p>}
+        {incident.notes.length === 0 && (
+          <p className="text-sm text-text-secondary">No investigation notes yet.</p>
+        )}
       </ol>
 
       {canManage && (
-        <form onSubmit={handleAddNote} className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
-          <TextField label="Add a note" value={noteContent} onChange={(e) => setNoteContent(e.target.value)} maxLength={10_000} />
-          <Button type="submit" variant="secondary" isLoading={addNote.isPending} className="self-end">
+        <form
+          onSubmit={handleAddNote}
+          className="mt-4 flex flex-col gap-2 border-t border-border pt-4"
+        >
+          <TextField
+            label="Add a note"
+            value={noteContent}
+            onChange={(e) => setNoteContent(e.target.value)}
+            maxLength={10_000}
+          />
+          <Button
+            type="submit"
+            variant="secondary"
+            isLoading={addNote.isPending}
+            className="self-end"
+          >
             Add note
           </Button>
         </form>
@@ -170,7 +207,10 @@ function AuditLogTab({ incidentId }: { incidentId: string }) {
       {(result) => (
         <ul className="flex flex-col divide-y divide-border">
           {result.logs.map((log) => (
-            <li key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+            <li
+              key={log.id}
+              className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+            >
               <span className="font-mono text-xs">{log.action}</span>
               <span className="text-text-secondary">{log.actor ? log.actor.name : 'System'}</span>
               <time className="text-xs text-muted">{formatDateTime(log.createdAt)}</time>
@@ -202,11 +242,25 @@ export function IncidentDetailPage() {
         {(incident) => {
           const tabs: TabDef[] = [
             { id: 'overview', label: 'Overview', content: <OverviewTab incident={incident} /> },
-            { id: 'alerts', label: 'Related alerts', badge: incident.alerts.length, content: <RelatedAlertsTab incident={incident} /> },
-            { id: 'notes', label: 'Investigation notes', badge: incident.notes.length, content: <NotesTab incident={incident} /> },
+            {
+              id: 'alerts',
+              label: 'Related alerts',
+              badge: incident.alerts.length,
+              content: <RelatedAlertsTab incident={incident} />,
+            },
+            {
+              id: 'notes',
+              label: 'Investigation notes',
+              badge: incident.notes.length,
+              content: <NotesTab incident={incident} />,
+            },
           ];
           if (isAdmin) {
-            tabs.push({ id: 'audit', label: 'Audit log', content: <AuditLogTab incidentId={incident.id} /> });
+            tabs.push({
+              id: 'audit',
+              label: 'Audit log',
+              content: <AuditLogTab incidentId={incident.id} />,
+            });
           }
 
           return (
@@ -216,7 +270,9 @@ export function IncidentDetailPage() {
                   <SeverityBadge severity={incident.severity} />
                   <StatusBadge status={incident.status} />
                 </div>
-                <h2 className="mt-3 font-display text-xl font-semibold text-text">{incident.title}</h2>
+                <h2 className="mt-3 font-display text-xl font-semibold text-text">
+                  {incident.title}
+                </h2>
               </Card>
 
               <Card className="p-6">

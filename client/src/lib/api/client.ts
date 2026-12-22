@@ -79,7 +79,9 @@ export async function refreshAccessToken(): Promise<string> {
     // silently broke session restoration on every hard page load, since
     // nothing in the mocked test suite ever exercises a real axios request
     // against a real body-parser.
-    .post<ApiSuccess<RefreshResponse>>(`${baseURL}/api/auth/refresh`, undefined, { withCredentials: true })
+    .post<ApiSuccess<RefreshResponse>>(`${baseURL}/api/auth/refresh`, undefined, {
+      withCredentials: true,
+    })
     .then((res) => {
       const token = res.data.data.accessToken;
       setAccessToken(token);

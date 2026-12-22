@@ -48,6 +48,13 @@ for the full design. Summary of what's implemented:
   email-keyed limiters for login; a separate limiter for register and for
   refresh). Live-verified with real Redis counters and TTLs.
 
+**Demo seed accounts**: `server/prisma/seed.ts` creates
+`admin@`/`analyst@`/`viewer@sentinelx.local` for local evaluation
+(passwords overridable via `SEED_*_PASSWORD`; production-guarded).
+Default demo credentials are known from the source — change or delete
+these accounts before any real deployment. There is no MFA, email
+verification, or password reset in the current build.
+
 ## Network-facing hardening (`server/src/app.ts`)
 
 - `helmet()` — CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`, and

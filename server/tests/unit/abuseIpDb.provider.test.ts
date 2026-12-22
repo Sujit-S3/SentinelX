@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AbuseIpDbProvider } from '../../src/integrations/abuseIpDb.provider';
 
 function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
 
 describe('AbuseIpDbProvider', () => {
@@ -27,7 +30,14 @@ describe('AbuseIpDbProvider', () => {
 
   it('only ever fetches the fixed AbuseIPDB endpoint, with the IP as a query parameter and the key as a header — never a caller-influenced URL', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(200, { data: { ipAddress: '203.0.113.5', abuseConfidenceScore: 0, totalReports: 0, isPublic: true } }),
+      jsonResponse(200, {
+        data: {
+          ipAddress: '203.0.113.5',
+          abuseConfidenceScore: 0,
+          totalReports: 0,
+          isPublic: true,
+        },
+      }),
     );
     const provider = new AbuseIpDbProvider('secret-key', 5000);
 
@@ -42,18 +52,37 @@ describe('AbuseIpDbProvider', () => {
 
   it('maps a high abuse score to malicious: true', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(200, { data: { ipAddress: '198.51.100.1', abuseConfidenceScore: 87, totalReports: 12, isPublic: true } }),
+      jsonResponse(200, {
+        data: {
+          ipAddress: '198.51.100.1',
+          abuseConfidenceScore: 87,
+          totalReports: 12,
+          isPublic: true,
+        },
+      }),
     );
     const provider = new AbuseIpDbProvider('test-key');
 
     const result = await provider.check('198.51.100.1');
 
-    expect(result).toMatchObject({ malicious: true, confidence: 87, provider: 'abuseipdb', categories: ['reported'] });
+    expect(result).toMatchObject({
+      malicious: true,
+      confidence: 87,
+      provider: 'abuseipdb',
+      categories: ['reported'],
+    });
   });
 
   it('maps a low abuse score to malicious: false', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(200, { data: { ipAddress: '198.51.100.2', abuseConfidenceScore: 3, totalReports: 0, isPublic: true } }),
+      jsonResponse(200, {
+        data: {
+          ipAddress: '198.51.100.2',
+          abuseConfidenceScore: 3,
+          totalReports: 0,
+          isPublic: true,
+        },
+      }),
     );
     const provider = new AbuseIpDbProvider('test-key');
 

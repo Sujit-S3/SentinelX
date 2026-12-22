@@ -58,4 +58,3 @@ describe('getDomainReputationProvider (factory)', () => {
     expect(vtProvider.providerName).toBe('virustotal-domain');
   });
 });
-

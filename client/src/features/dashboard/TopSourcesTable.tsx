@@ -24,7 +24,12 @@ export function TopSourcesTable({ topSources }: { topSources: DashboardTopSource
   const maxAlerts = Math.max(1, ...topSources.sources.map((s) => s.alertCount));
 
   const columns: DataTableColumn<TopSourceEntry>[] = [
-    { key: 'sourceIp', header: 'Source IP', sticky: true, render: (row) => <span className="font-mono text-xs">{row.sourceIp}</span> },
+    {
+      key: 'sourceIp',
+      header: 'Source IP',
+      sticky: true,
+      render: (row) => <span className="font-mono text-xs">{row.sourceIp}</span>,
+    },
     {
       key: 'eventCount',
       header: 'Events',
@@ -35,7 +40,9 @@ export function TopSourcesTable({ topSources }: { topSources: DashboardTopSource
       key: 'failedLoginCount',
       header: 'Failed logins',
       className: 'min-w-32',
-      render: (row) => <MiniBar value={row.failedLoginCount} max={maxFailed} colorClass="bg-medium" />,
+      render: (row) => (
+        <MiniBar value={row.failedLoginCount} max={maxFailed} colorClass="bg-medium" />
+      ),
     },
     {
       key: 'alertCount',
@@ -45,5 +52,7 @@ export function TopSourcesTable({ topSources }: { topSources: DashboardTopSource
     },
   ];
 
-  return <DataTable columns={columns} rows={topSources.sources} getRowKey={(row) => row.sourceIp} />;
+  return (
+    <DataTable columns={columns} rows={topSources.sources} getRowKey={(row) => row.sourceIp} />
+  );
 }

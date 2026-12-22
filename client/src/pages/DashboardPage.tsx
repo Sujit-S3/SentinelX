@@ -84,7 +84,11 @@ export function DashboardPage() {
             data={trendsQuery.data}
             onRetry={() => void trendsQuery.refetch()}
             skeleton={<ChartSkeleton />}
-            isEmpty={(d) => d.points.every((p) => p.eventCount + p.alertCount + p.incidentCount + p.failedLoginCount === 0)}
+            isEmpty={(d) =>
+              d.points.every(
+                (p) => p.eventCount + p.alertCount + p.incidentCount + p.failedLoginCount === 0,
+              )
+            }
             emptyMessage="No security events detected in the selected time range."
           >
             {(trends) => <TrendsChart trends={trends} />}
