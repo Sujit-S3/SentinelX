@@ -8,6 +8,7 @@ import { config } from './config';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFoundHandler';
 import { requestLogger } from './middleware/requestLogger';
+import { mountClient } from './routes/client.routes';
 import { alertRouter } from './routes/alert.routes';
 import { auditLogRouter } from './routes/auditLog.routes';
 import { authRouter } from './routes/auth.routes';
@@ -65,6 +66,9 @@ export function createApp(): Express {
     }),
     docsRouter,
   );
+
+  // This opt-in hosts the built SPA on the API origin, without shadowing unknown API routes.
+  if (config.server.serveClient) mountClient(app);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

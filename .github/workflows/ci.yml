@@ -29,4 +29,26 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: node --test demo/tests/demo.test.js
+      - run: node --test demo/tests/demo.test.js scripts/check-pilot-env.test.mjs
+
+  live-acceptance:
+    name: Real database, queue, six detectors, roles and browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run prisma:generate -w server
+      - run: npm run build:server
+      - run: npm run build:client
+        env:
+          VITE_API_URL: ''
+          VITE_PUBLIC_REGISTRATION_ENABLED: 'false'
+      - run: node scripts/live-acceptance.mjs
