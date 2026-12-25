@@ -50,7 +50,21 @@ test('deployment only serves static public files and blocks connections and form
   assert.match(csp, /form-action 'none'/);
   assert.match(csp, /frame-ancestors 'none'/);
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(html, /All activity, addresses and incidents below are fictional training data/);
+  const { window } = new JSDOM(html);
+  const { document } = window;
+  assert.match(
+    document.body.textContent.replace(/\s+/g, ' '),
+    /All activity, addresses and incidents below are fictional training data/,
+  );
+  assert.equal(
+    document.querySelector('link[rel=canonical]').href,
+    'https://sentinelx-demo-one.vercel.app/',
+  );
+  const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  assert.ok(robots.includes('Sitemap: https://sentinelx-demo-one.vercel.app/sitemap.xml'));
+  assert.ok(sitemap.includes('<loc>https://sentinelx-demo-one.vercel.app/</loc>'));
+  window.close();
   assert.doesNotMatch(html, /<form\b|type="password"/);
   assert.match(html, /href="https:\/\/github\.com\/Sujit-S3\/SentinelX"/);
 });

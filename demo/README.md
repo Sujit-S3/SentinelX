@@ -17,7 +17,7 @@ Open http://localhost:8080. Verify the overview numbers, search for DEMO-010, in
 
 ## Public static hosting
 
-In Vercel, import the SentinelX GitHub repository. Choose project root `demo` and framework **Other**. The included `demo/vercel.json` sets the public output directory and disables build/install commands. The output is only the contents of `demo/public`. No secrets or environment variables are required. Do not configure any backend rewrite, API proxy, or production account credentials on this project. Validate the deployed site at its actual URL: HTTP 200 at /; successful CSS/JS/SVG responses; CSP denies network connections; /api/ and non-public files are not served; all interactive filters and dialog work. Add the production canonical and sitemap after confirming the permanent deployment URL.
+In Vercel, import the SentinelX GitHub repository. Choose project root `demo` and framework **Other**. The included `demo/vercel.json` sets the public output directory and disables build/install commands. The output is only the contents of `demo/public`. No secrets or environment variables are required. Do not configure any backend rewrite, API proxy, or production account credentials on this project. Validate the deployed site at its actual URL: HTTP 200 at /; successful CSS/JS/SVG responses; CSP denies network connections; /api/ and non-public files are not served; all interactive filters and dialog work. The project canonical and sitemap refer to the assigned public domain https://sentinelx-demo-one.vercel.app/; change both if the permanent public domain changes.
 
 ## Full SentinelX deployment (separate from this sandbox)
 
