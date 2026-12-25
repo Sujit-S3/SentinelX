@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore SentinelX, a security operations and threat detection project by Sanapala Surya Sujit. Interactive read-only portfolio demonstration using fictional telemetry."
+    />
+    <meta name="theme-color" content="#0b111c" />
+    <title>SentinelX | SOC Portfolio Demo — Surya Sujit</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to dashboard</a>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SentinelX demo home"
+        ><img src="/icon.svg" width="36" height="36" alt="" /><span
+          >Sentinel<span class="cyan">X</span><small>SECURITY OPERATIONS</small></span
+        ></a
+      >
+      <span class="badge"><span class="dot"></span> Portfolio sandbox</span>
+      <a class="source" href="https://github.com/Sujit-S3/SentinelX">Source code ↗</a>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Demo navigation">
+        <p class="eyebrow">Operations</p>
+        <nav aria-label="Dashboard sections">
+          <button type="button" class="nav active" data-view="overview" aria-pressed="true">
+            ◫ <span>Overview</span>
+          </button>
+          <button type="button" class="nav" data-view="alerts" aria-pressed="false">
+            ◇ <span>Alerts</span>
+          </button>
+          <button type="button" class="nav" data-view="incidents" aria-pressed="false">
+            ◎ <span>Incidents</span>
+          </button>
+          <button type="button" class="nav" data-view="architecture" aria-pressed="false">
+            ⌘ <span>Architecture</span>
+          </button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="eyebrow">Environment</span><strong>DEMO / READ ONLY</strong>
+          <p>No authentication, live telemetry, or write operations are connected.</p>
+        </div>
+      </aside>
+      <main id="main">
+        <section class="hero" aria-labelledby="heading">
+          <div>
+            <p class="eyebrow cyan">SOC workspace / illustrative scenario</p>
+            <h1 id="heading">Security operations console</h1>
+            <p>
+              Explore the workflows behind SentinelX, a full-stack security monitoring and threat
+              detection project by <strong>Sanapala Surya Sujit</strong>.
+            </p>
+          </div>
+          <div class="scenario">SCENARIO <span>Training dataset · 24 hours</span></div>
+        </section>
+        <div class="notice">
+          <strong>Read-only portfolio demo.</strong> All activity, addresses and incidents below are
+          fictional training data. This website does not monitor real systems, run the detection
+          engine, connect to a database, or grant account access.
+        </div>
+        <div id="overview">
+          <section
+            class="metrics"
+            aria-label="Illustrative scenario summary"
+            id="metrics"
+          ></section>
+          <section class="chart-grid" aria-label="Activity summaries">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Illustrative telemetry</p>
+                  <h2>Event activity</h2>
+                </div>
+                <span class="tag">24h fixture</span>
+              </div>
+              <div id="activity" class="activity"></div>
+              <p class="note">
+                Totals are calculated from the bundled training dataset, not live network traffic.
+              </p>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Alert distribution</p>
+                  <h2>Severity breakdown</h2>
+                </div>
+                <span class="tag">Sample</span>
+              </div>
+              <ul id="severity-breakdown" class="breakdown"></ul>
+            </article>
+          </section>
+        </div>
+        <section id="operations" class="panel operations" aria-labelledby="table-title">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Read-only fixture records</p>
+              <h2 id="table-title">Alert triage queue</h2>
+            </div>
+            <span class="tag">Inspection only</span>
+          </div>
+          <div class="filters">
+            <label class="search"
+              ><span>Search records</span
+              ><input id="search" type="search" placeholder="Alert ID, rule, source..."
+            /></label>
+            <label
+              ><span>Severity</span
+              ><select id="severity">
+                <option value="all">All severities</option>
+                <option>Critical</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+              </select></label
+            >
+            <label
+              ><span>Status</span
+              ><select id="status">
+                <option value="all">All statuses</option>
+                <option>Open</option>
+                <option>Acknowledged</option>
+                <option>Resolved</option>
+                <option>False positive</option>
+              </select></label
+            >
+            <button id="reset" type="button" class="button subtle">Reset filters</button>
+          </div>
+          <p id="record-count" role="status" aria-live="polite" class="record-count"></p>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">
+                Synthetic alerts and their illustrative triage state
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Alert / detection rule</th>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Source IP</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Observed UTC</th>
+                  <th scope="col">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section
+          id="architecture"
+          class="panel architecture"
+          hidden
+          aria-labelledby="architecture-title"
+        >
+          <p class="eyebrow">The actual engineering project</p>
+          <h2 id="architecture-title">Event-driven SOC architecture</h2>
+          <p>
+            The locally runnable SentinelX application is a separate full-stack system. The
+            following steps describe its implemented design, not processing performed by this static
+            website.
+          </p>
+          <ol class="pipeline">
+            <li>
+              <b>01 · Ingest</b><strong>Express API</strong>
+              <p>Validated security telemetry enters authenticated endpoints.</p>
+            </li>
+            <li>
+              <b>02 · Persist</b><strong>PostgreSQL + Prisma</strong>
+              <p>Events and transactional outbox records persist together.</p>
+            </li>
+            <li>
+              <b>03 · Dispatch</b><strong>Redis + BullMQ</strong>
+              <p>A queue worker evaluates rules and recovers interrupted jobs.</p>
+            </li>
+            <li>
+              <b>04 · Investigate</b><strong>React SOC console</strong>
+              <p>Role-based alert triage, incident workflows, audit trail and analytics.</p>
+            </li>
+          </ol>
+          <div class="stack">
+            <span>React 19</span><span>TypeScript</span><span>Express</span><span>PostgreSQL</span
+            ><span>Prisma</span><span>Redis</span><span>BullMQ</span><span>Docker</span>
+          </div>
+          <p>
+            <a class="button primary" href="https://github.com/Sujit-S3/SentinelX"
+              >Explore the actual source ↗</a
+            >
+            <a
+              class="button subtle"
+              href="https://github.com/Sujit-S3/SentinelX/blob/main/docs/deployment.md"
+              >Full-stack setup guide ↗</a
+            >
+          </p>
+        </section>
+        <footer>
+          <span>SentinelX · Engineering portfolio · Surya Sujit</span
+          ><span>Fictional training dataset · No live monitoring</span>
+        </footer>
+        <noscript
+          ><p>
+            JavaScript is required for interactive fixture inspection. The complete project and
+            architecture are documented in the
+            <a href="https://github.com/Sujit-S3/SentinelX">SentinelX repository</a>.
+          </p></noscript
+        >
+      </main>
+    </div>
+    <dialog id="detail" aria-labelledby="detail-heading">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Synthetic alert inspection</p>
+          <h2 id="detail-heading"></h2>
+        </div>
+        <button class="button subtle" id="close-detail" type="button" autofocus>Close</button>
+      </div>
+      <div id="detail-content"></div>
+      <p class="notice">
+        Illustrative record only. Real SOC actions require the authenticated full-stack application.
+      </p>
+    </dialog>
+  </body>
+</html>
