@@ -26,6 +26,22 @@ describe('parseEnv', () => {
     expect(env.API_PORT).toBe(4000);
   });
 
+  it('keeps existing behavior by default and parses explicit hosted-mode settings', () => {
+    const defaults = parseEnv(validEnv);
+    expect(defaults.SERVE_CLIENT).toBe(false);
+    expect(defaults.PUBLIC_REGISTRATION_ENABLED).toBe(true);
+    const hosted = parseEnv({
+      ...validEnv,
+      SERVE_CLIENT: 'true',
+      PUBLIC_REGISTRATION_ENABLED: 'false',
+    });
+    expect(hosted.SERVE_CLIENT).toBe(true);
+    expect(hosted.PUBLIC_REGISTRATION_ENABLED).toBe(false);
+    expect(() => parseEnv({ ...validEnv, PUBLIC_REGISTRATION_ENABLED: 'yes' })).toThrow(
+      /PUBLIC_REGISTRATION_ENABLED/,
+    );
+  });
+
   it('rejects a missing DATABASE_URL', () => {
     const { DATABASE_URL: _DATABASE_URL, ...rest } = validEnv;
     expect(() => parseEnv(rest)).toThrow(/DATABASE_URL/);

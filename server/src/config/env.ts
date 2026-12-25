@@ -3,6 +3,14 @@ import { z } from 'zod';
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(4000),
+  SERVE_CLIENT: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  PUBLIC_REGISTRATION_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   // Optional Prisma connection-pool tuning, applied to the datasource URL by

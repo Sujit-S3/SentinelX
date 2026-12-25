@@ -4,6 +4,7 @@ import { config } from '../config';
 import { createRateLimiter, emailKeyGenerator } from '../middleware/rateLimiter';
 import { requireAuth } from '../middleware/requireAuth';
 import { validate } from '../middleware/validate';
+import { AuthorizationError } from '../utils/errors';
 import { loginSchema, registerSchema } from '../validators/auth.validators';
 
 export const authRouter = Router();
@@ -38,7 +39,20 @@ const refreshLimiter = createRateLimiter({
   keyPrefix: 'rl:refresh:ip',
 });
 
-authRouter.post('/register', registerLimiter, validate(registerSchema), authController.register);
+authRouter.post(
+  '/register',
+  registerLimiter,
+  (_req, _res, next) => {
+    if (config.auth.publicRegistrationEnabled === false) {
+      return next(
+        new AuthorizationError('Public registration is disabled. Contact the administrator.'),
+      );
+    }
+    next();
+  },
+  validate(registerSchema),
+  authController.register,
+);
 authRouter.post(
   '/login',
   loginIpLimiter,

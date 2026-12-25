@@ -64,7 +64,15 @@ export const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
           { path: '/login', element: <LoginPage /> },
-          { path: '/register', element: <RegisterPage /> },
+          {
+            path: '/register',
+            element:
+              import.meta.env.VITE_PUBLIC_REGISTRATION_ENABLED === 'false' ? (
+                <Navigate to="/login" replace />
+              ) : (
+                <RegisterPage />
+              ),
+          },
         ],
       },
     ],

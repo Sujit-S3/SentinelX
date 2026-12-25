@@ -84,12 +84,18 @@ export function LoginPage() {
         Sign in
       </Button>
 
-      <p className="text-center text-sm text-text-secondary">
-        Need an account?{' '}
-        <Link to="/register" className="font-medium text-primary hover:underline">
-          Register
-        </Link>
-      </p>
+      {import.meta.env.VITE_PUBLIC_REGISTRATION_ENABLED !== 'false' ? (
+        <p className="text-center text-sm text-text-secondary">
+          Need an account?{' '}
+          <Link to="/register" className="font-medium text-primary hover:underline">
+            Register
+          </Link>
+        </p>
+      ) : (
+        <p className="text-center text-sm text-text-secondary">
+          Contact your administrator for account access.
+        </p>
+      )}
     </form>
   );
 }

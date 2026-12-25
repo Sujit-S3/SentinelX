@@ -13,6 +13,7 @@ export const config = {
   },
   server: {
     port: env.API_PORT,
+    serveClient: env.SERVE_CLIENT,
   },
   cors: {
     origin: env.CORS_ORIGIN,
@@ -39,6 +40,7 @@ export const config = {
     level: env.LOG_LEVEL ?? (env.NODE_ENV === 'production' ? 'info' : 'debug'),
   },
   auth: {
+    publicRegistrationEnabled: env.PUBLIC_REGISTRATION_ENABLED,
     lockout: {
       threshold: env.AUTH_LOCKOUT_THRESHOLD,
       windowSeconds: env.AUTH_LOCKOUT_WINDOW_SECONDS,
