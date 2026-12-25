@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sentinelx-demo-one.vercel.app/sitemap.xml
