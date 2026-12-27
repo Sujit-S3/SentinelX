@@ -310,19 +310,8 @@ I've documented every architectural, security, and algorithmic decision across d
 - GitHub: [@Sujit-S3](https://github.com/Sujit-S3)
 - Portfolio: [Sujit-S3](https://github.com/Sujit-S3/Sujit-S3)
 
----
 
-## 🗺️ Roadmap
+## My next steps
 
-- [ ] Add screenshots / short demo GIF to this README
-- [ ] Publish a tagged release with changelog
-- [ ] Expand automated tests around edge cases
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome. Please open an issue first for larger changes, keep claims in docs matched to what the code actually does, and run the test suite before submitting.
-
-## 👤 Author
-
-**Surya Sujit Sanapala** — AI/ML + Full-Stack Developer, B.Tech CSE (Andhra University, 2028)
-[GitHub](https://github.com/Sujit-S3) · [LinkedIn](https://linkedin.com/in/surya-sujit-s-400361381)
+- record a short demo walkthrough
+- add screenshots of the analyst console here
