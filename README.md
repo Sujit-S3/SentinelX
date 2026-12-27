@@ -15,7 +15,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-**Engineered by Sujit** &bull; _SOC-Grade Detection Engine &bull; Zero Hardcoded Mocks &bull; Append-Only Audit Trails &bull; Production-Hardened_
+**Engineered by Sujit** &bull; _Real Rule-Based Detection &bull; Synthetic Training Fixtures &bull; Append-Only Audit Trails &bull; On-Demand Hosted Pilot_
 
 </div>
 
@@ -25,7 +25,7 @@
 
 When looking at typical portfolio "security dashboards", I found that almost all of them were purely cosmetic. They render hardcoded statistics, fake charts, and static UI cards with zero detection logic or database transactions backing them up.
 
-I built **SentinelX** to solve this. I wanted an authentic, production-grade Security Operations Center (SOC) platform where:
+I built **SentinelX** to solve this. I wanted an authentic Security Operations Center (SOC) training platform where:
 
 - **Every metric and chart is a live database query** calculated in real time.
 - **Every alert exists because a real detection rule** ingested and evaluated raw security telemetry.
@@ -38,7 +38,7 @@ I designed, architected, and fully implemented both the backend event streaming 
 
 ## System Architecture & Threat Detection Pipeline
 
-I structured SentinelX around a decoupled, asynchronous event-driven architecture to guarantee high throughput and zero data loss under heavy ingest loads.
+I structured SentinelX around a decoupled, asynchronous event-driven architecture to decouple ingestion from detection and reduce the risk of lost queue dispatches; production load limits have not been established.
 
 ![SentinelX Detection Pipeline](docs/assets/threat-detection-pipeline.jpg)
 
@@ -244,7 +244,9 @@ Interactive OpenAPI / Swagger documentation is available at **`http://localhost:
 
 ## Production Docker Deployment
 
-I also created a hardened multi-container Docker configuration (public cloud/HTTPS deployment is not yet performed — see [Deployment Guide](docs/deployment.md)):
+The real authenticated application has a restricted, on-demand HTTPS pilot on Render with PostgreSQL and Valkey on Aiven. Public signup is disabled and the pilot uses synthetic training data only. It is not a continuously monitored production SOC and may sleep on free-tier hosting. See [On-demand hosting](docs/on-demand-hosting.md) and [Deployment Guide](docs/deployment.md).
+
+For an account-free evaluation, run the local Docker workflow above and review the [verified integration CI](https://github.com/Sujit-S3/SentinelX/actions/runs/52065212946). The self-hosted Docker configuration is also available:
 
 ```bash
 # Build images, apply migrations, and spin up the complete hardened stack
@@ -321,7 +323,16 @@ I've documented every architectural, security, and algorithmic decision across d
 - Portfolio: [Sujit-S3](https://github.com/Sujit-S3/Sujit-S3)
 
 
-## My next steps
+## Actual walkthrough — one alert, three roles
 
-- record a short demo walkthrough
-- add screenshots of the analyst console here
+The screenshots below were captured from a separate local instance of the real application, running the committed detection engine, PostgreSQL, Redis and browser UI. Twelve **synthetic** failed-login events from a documentation-range IP produced a real alert; they are not records of a real attack.
+
+| Dashboard | Analyst acknowledgement |
+| --- | --- |
+| ![Real dashboard showing one open synthetic brute-force alert and 12 failed login events](docs/media/real-dashboard.jpg) | ![Actual alert detail showing Acknowledged status and related synthetic events](docs/media/real-acknowledged.jpg) |
+
+![Admin audit logs showing the Analyst acknowledgement and Admin resolution of the same fictional alert](docs/media/real-audit.jpg)
+
+**Walkthrough:** Viewer inspects the warning without mutation controls, Analyst acknowledges it, Admin resolves the alert and reviews the recorded actions in Audit Logs. The API rejected Viewer mutations, and the final resolved status and audit entries persisted. Optional threat-intelligence adapters and deterministic defaults are described above. No real credentials or security telemetry are shown.
+
+For the complete reproducible workflow, see [Testing Guide](docs/testing.md) and [On-demand hosting](docs/on-demand-hosting.md#acceptance-before-use).

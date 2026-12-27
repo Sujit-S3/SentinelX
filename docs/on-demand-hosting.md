@@ -1,6 +1,6 @@
 # Deploy the actual SentinelX application (on-demand pilot)
 
-This is the actual authenticated SOC application, not the static portfolio sandbox. It includes the existing client, Express API, BullMQ worker/dispatcher, PostgreSQL and Valkey. The settings below are **a proposed zero-cost, private-account, synthetic-data pilot**, not a continuously monitored SOC, and have not been deployed to the providers until the owner configures and verifies them.
+This is the actual authenticated SOC application, not the static portfolio sandbox. It includes the existing client, Express API, BullMQ worker/dispatcher, PostgreSQL and Valkey. The settings below document a **zero-cost, private-account, synthetic-data pilot**. A restricted on-demand deployment using Render and Aiven was verified healthy in December 2026; this is not a continuously monitored SOC, and availability is subject to free-tier sleep and provider limits. These setup instructions remain applicable for reproducing a separate pilot.
 
 ## Free-tier prerequisites and limits
 
