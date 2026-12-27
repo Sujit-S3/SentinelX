@@ -148,6 +148,16 @@ I believe strongly in test-driven resilience. Every service, detector, state tra
 | **Frontend Suite**        |   **83**    |  PASS  | State machine forms, Dashboard aggregations, Theme transitions, 20 `axe-core` page/theme checks                         |
 | **Total Automated Tests** |   **891**   |  PASS  | 100% Passing, verified 2026-12-22 (DB/Redis mocked at the Vitest boundary; see docs/testing.md for what is not covered) |
 
+Run them from the repository root after `npm install`:
+
+```bash
+npm test            # backend + frontend suites
+npm run test:server # backend only
+npm run test:client # frontend only
+npm run lint
+npm run typecheck
+```
+
 ---
 
 ## Getting Started Locally
