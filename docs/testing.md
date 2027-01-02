@@ -4,7 +4,7 @@
 
 | Suite | Count | Command |
 |---|---|---|
-| Backend | **808 / 808** passing (57 files) | `npm test -w server` |
+| Backend | **809 / 809** passing (57 files) | `npm test -w server` |
 | Frontend | **83 / 83** passing (11 files, incl. 20 axe-core a11y checks) | `npm test -w client` |
 
 Both pass with zero regressions (typecheck, lint, and both builds also

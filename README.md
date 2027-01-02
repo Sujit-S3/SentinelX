@@ -144,13 +144,14 @@ I believe strongly in test-driven resilience. Every service, detector, state tra
 
 | Test Suite                | Total Tests | Status | Coverage Focus                                                                                                          |
 | ------------------------- | :---------: | :----: | ----------------------------------------------------------------------------------------------------------------------- |
-| **Backend Suite**         |   **808**   |  PASS  | Detectors, API endpoints, OpenAPI contract, RBAC enforcement, Outbox pipeline, Auth, Zod 4 bounds                       |
+| **Backend Suite**         |   **809**   |  PASS  | Detectors, API endpoints, OpenAPI contract, RBAC enforcement, Outbox pipeline, Auth, Zod 4 bounds                       |
 | **Frontend Suite**        |   **83**    |  PASS  | State machine forms, Dashboard aggregations, Theme transitions, 20 `axe-core` page/theme checks                         |
-| **Total Automated Tests** |   **891**   |  PASS  | 100% Passing, verified 2026-12-22 (DB/Redis mocked at the Vitest boundary; see docs/testing.md for what is not covered) |
+| **Total Automated Tests** |   **892**   |  PASS  | 100% Passing, verified 2027-01-02 (DB/Redis mocked at the Vitest boundary; see docs/testing.md for what is not covered) |
 
-Run them from the repository root after `npm install`:
+Run them from the repository root after `npm install`. The backend suite needs the Prisma client generated first:
 
 ```bash
+npm run prisma:generate -w server
 npm test            # backend + frontend suites
 npm run test:server # backend only
 npm run test:client # frontend only
@@ -283,7 +284,7 @@ SentinelX/
 │   │   ├── openapi/            # Auto-generated OpenAPI v3 documentation
 │   │   ├── repositories/       # Prisma database access layer
 │   │   └── services/           # Business logic, state machines, outbox dispatch
-│   └── tests/                  # 808 backend unit and integration tests
+│   └── tests/                  # 809 backend unit and integration tests
 ├── docs/                       # Technical specifications, schema, and threat models
 │   ├── assets/                 # Architecture diagrams, banners, and screenshots
 │   ├── api.md                  # Comprehensive API documentation

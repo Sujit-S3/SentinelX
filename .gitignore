@@ -50,3 +50,6 @@ desktop.ini
 # --- Misc caches ---
 .cache/
 .turbo/
+
+# Local editor/agent tooling
+.claude/
